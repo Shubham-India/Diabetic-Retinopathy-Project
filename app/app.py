@@ -96,6 +96,72 @@ def _ndarray_to_data_uri(image: Optional[np.ndarray]) -> str:
     return f"data:image/png;base64,{b64}"
 
 
+# Same colors pipeline/structure.py's own combined lesion_overlay uses, for
+# visual consistency between the combined overlay and these per-class ones.
+_LESION_COLORS = {
+    "HE": (255, 0, 0),     # red — hemorrhages
+    "EX": (255, 200, 0),   # yellow — hard exudates
+    "SE": (0, 100, 255),   # blue — soft exudates
+}
+
+# A raw binary mask displayed alone is mostly black by construction (lesions
+# are a small fraction of pixels) even for a real, correct detection — this
+# was the actual bug behind the "almost completely black" evidence boxes
+# (see docs/checkpoints/lesion_visualization_verification.md). Every lesion
+# mask is now rendered as a semi-transparent overlay on the real preprocessed
+# fundus image instead, so the retina stays visible and a real detection is
+# actually visible. Detections below _TINY_PIXEL_THRESHOLD are dilated purely
+# for on-screen visibility (a handful of true-positive pixels can be smaller
+# than one screen pixel after browser scaling) — the reported pixel COUNT
+# is always the real, undilated count; only the visual marker size changes.
+_TINY_PIXEL_THRESHOLD = 30
+_TINY_DILATION_KERNEL = np.ones((7, 7), dtype=np.uint8)
+
+
+def _lesion_class_overlay(base_image: Optional[np.ndarray], mask: Optional[np.ndarray],
+                           color_rgb: tuple, alpha: float = 0.55) -> str:
+    """Overlay ONE lesion class's binary mask onto the real fundus image, with a
+    distinct color and an outline contour. Zero detected pixels -> the plain
+    fundus image is returned unchanged (never a black placeholder). A tiny
+    but real detection is dilated for visibility only, never fabricated."""
+    if base_image is None:
+        return ""
+    if np.issubdtype(base_image.dtype, np.floating):
+        base = (np.clip(base_image, 0.0, 1.0) * 255.0).astype(np.uint8)
+    else:
+        base = np.clip(base_image, 0, 255).astype(np.uint8)
+    base = base.copy()
+
+    if mask is None:
+        return _ndarray_to_data_uri(base)
+
+    import cv2
+
+    binary = (mask > 0).astype(np.uint8)
+    pixel_count = int(binary.sum())
+    if pixel_count == 0:
+        return _ndarray_to_data_uri(base)  # real "no detection" — plain retina, no color, no black box
+
+    display_mask = binary
+    if pixel_count < _TINY_PIXEL_THRESHOLD:
+        # Visibility-only dilation for a handful of true pixels — the reported
+        # count (he_pixel_count / ex_pixel_count / se_pixel_count) is computed
+        # from the ORIGINAL undilated mask, never from this display copy.
+        display_mask = cv2.dilate(binary, _TINY_DILATION_KERNEL, iterations=1)
+
+    overlay = base.astype(np.float32)
+    color_layer = np.zeros_like(overlay)
+    color_layer[:, :] = color_rgb
+    mask_bool = display_mask.astype(bool)
+    overlay[mask_bool] = (1 - alpha) * overlay[mask_bool] + alpha * color_layer[mask_bool]
+    overlay = np.clip(overlay, 0, 255).astype(np.uint8)
+
+    contours, _ = cv2.findContours(display_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    cv2.drawContours(overlay, contours, -1, color_rgb, 1)
+
+    return _ndarray_to_data_uri(overlay)
+
+
 def _get_recommendation(quality_label: Optional[str]) -> Dict[str, str]:
     lbl = (quality_label or "").upper()
     if lbl == "REJECT":
@@ -176,20 +242,14 @@ def _prepare_display(result: dict) -> dict:
 
     # ---- Phase 2 (each lesion type gets its own card/image — never merged) ----
     p2 = result.get("phase2") or {}
-
-    def _mask_to_display(mask):
-        """Single-channel 0/255 mask -> viewable RGB data URI (white-on-black)."""
-        if mask is None:
-            return ""
-        rgb = np.stack([mask, mask, mask], axis=-1).astype(np.uint8)
-        return _ndarray_to_data_uri(rgb)
+    base_image = (result.get("phase1") or {}).get("preprocessed_image")
 
     display["phase2"] = {
         "vessel_overlay": _ndarray_to_data_uri(p2.get("vessel_overlay")),
         "vessel_available": p2.get("vessel_mask") is not None,
-        "he_mask_img": _mask_to_display(p2.get("he_mask")),
-        "ex_mask_img": _mask_to_display(p2.get("ex_mask")),
-        "se_mask_img": _mask_to_display(p2.get("se_mask")),
+        "he_mask_img": _lesion_class_overlay(base_image, p2.get("he_mask"), _LESION_COLORS["HE"]),
+        "ex_mask_img": _lesion_class_overlay(base_image, p2.get("ex_mask"), _LESION_COLORS["EX"]),
+        "se_mask_img": _lesion_class_overlay(base_image, p2.get("se_mask"), _LESION_COLORS["SE"]),
         "lesion_overlay": _ndarray_to_data_uri(p2.get("lesion_overlay")),
         "lesion_available": p2.get("he_mask") is not None,
         "ma_overlay": _ndarray_to_data_uri(p2.get("ma_overlay")),

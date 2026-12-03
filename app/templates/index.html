@@ -224,8 +224,14 @@
         <div class="evidence-card">
           <h3 class="evidence-title">Hemorrhage (HE)</h3>
           {% if p2.lesion_available %}
-          <img src="{{ p2.he_mask_img }}" alt="Hemorrhage mask" class="result-img" />
+          <img src="{{ p2.he_mask_img }}" alt="Hemorrhage overlay on fundus image" class="result-img" />
+          {% if p2.he_pixel_count == 0 %}
+          <p class="evidence-stat">🔵 No HE detected</p>
+          {% elif p2.he_pixel_count < 30 %}
+          <p class="evidence-stat">⚠️ Tiny detection — {{ p2.he_pixel_count }} px (marker enlarged for visibility, count is real and undilated)</p>
+          {% else %}
           <p class="evidence-stat">Presence: <strong>{{ 'Yes' if p2.he_presence else 'No' }}</strong> ({{ p2.he_pixel_count }} px)</p>
+          {% endif %}
           {% else %}
           <div class="unavailable-box">Hemorrhage analysis unavailable: model artifact not found.</div>
           {% endif %}
@@ -233,8 +239,14 @@
         <div class="evidence-card">
           <h3 class="evidence-title">Hard Exudates (EX)</h3>
           {% if p2.lesion_available %}
-          <img src="{{ p2.ex_mask_img }}" alt="Exudate mask" class="result-img" />
+          <img src="{{ p2.ex_mask_img }}" alt="Exudate overlay on fundus image" class="result-img" />
+          {% if p2.ex_pixel_count == 0 %}
+          <p class="evidence-stat">🔵 No EX detected</p>
+          {% elif p2.ex_pixel_count < 30 %}
+          <p class="evidence-stat">⚠️ Tiny detection — {{ p2.ex_pixel_count }} px, area {{ p2.ex_area }} (marker enlarged for visibility, count is real and undilated)</p>
+          {% else %}
           <p class="evidence-stat">Area fraction: <strong>{{ p2.ex_area }}</strong> ({{ p2.ex_pixel_count }} px)</p>
+          {% endif %}
           {% else %}
           <div class="unavailable-box">Exudate analysis unavailable: model artifact not found.</div>
           {% endif %}
@@ -242,8 +254,14 @@
         <div class="evidence-card">
           <h3 class="evidence-title">Soft Exudates (SE)</h3>
           {% if p2.lesion_available %}
-          <img src="{{ p2.se_mask_img }}" alt="Soft exudate mask" class="result-img" />
+          <img src="{{ p2.se_mask_img }}" alt="Soft exudate overlay on fundus image" class="result-img" />
+          {% if p2.se_pixel_count == 0 %}
+          <p class="evidence-stat">🔵 No SE detected</p>
+          {% elif p2.se_pixel_count < 30 %}
+          <p class="evidence-stat">⚠️ Tiny detection — {{ p2.se_pixel_count }} px (marker enlarged for visibility, count is real and undilated)</p>
+          {% else %}
           <p class="evidence-stat">{{ p2.se_pixel_count }} px detected</p>
+          {% endif %}
           {% else %}
           <div class="unavailable-box">Soft exudate analysis unavailable: model artifact not found.</div>
           {% endif %}
