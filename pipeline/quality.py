@@ -1,18 +1,30 @@
 """
-NETRA-DR: Phase 1 — IQA (Image Quality Assessment) Gate.
+pipeline/quality.py — Phase 1: fundus plausibility and image-quality gate.
 
-Loads the quality-gate classifier via the model contract, runs inference on
-the raw fundus image (supporting both PyTorch EyeQ ensemble and ONNX backends),
-and returns the quality decision together with the preprocessed
-image produced by pipeline.preprocessing.preprocess().
+This stage is RULE-BASED. It does not use a trained model. It measures a few
+interpretable properties of the uploaded image and compares each one with a
+threshold stored in ``models/quality/iqa_thresholds.json``:
 
-Contract schema required for models/quality/metadata.json (type: classifier):
-    model_name, model_version, input_size, channels, normalization, model_file,
-    framework, training_dataset, preprocessing, eval_metrics,
-    class_labels, output_format, threshold
+  Plausibility (is this a colour fundus photograph at all?)
+    * red/green and red/blue colour ratios inside the field of view
+      (fundus photographs are strongly red/orange; documents, noise and most
+      everyday photos are not)
+    * an upper limit on fine texture (Laplacian variance); text, noise and
+      patterns are far sharper than any fundus image
+    * dark corners around the circular field of view (absence only gives a
+      BORDERLINE warning, because cropped fundus images do exist)
 
-Raises a clear "model artifact missing" error when the model artifact is not yet
-present — it never fabricates a result.
+  Quality (is the fundus image usable?)
+    * field-of-view area, focus (Laplacian variance), under/over-exposure,
+      mean brightness
+
+Each criterion is reported as PASS / BORDERLINE / FAIL together with the
+measured value, the threshold and a criterion-specific retake instruction.
+Overall label: any FAIL -> REJECT, else any BORDERLINE -> BORDERLINE, else GOOD.
+REJECT stops the pipeline before any disease grading (see pipeline/report.py).
+
+The thresholds are heuristic and were NOT fitted or validated on a labelled
+image-quality dataset (see docs/model_cards/quality.md).
 """
 
 from __future__ import annotations
@@ -30,119 +42,66 @@ from pipeline.contract import (
     load_contract,
     resolve_model_path,
 )
-from pipeline.preprocessing import preprocess
+from pipeline.paths import project_path
+from pipeline.preprocessing import crop_fov, load_image, preprocess
 
 logger = logging.getLogger(__name__)
 
+# Focus and colour are measured after resizing the cropped field of view to
+# this size, because raw Laplacian variance depends on image resolution.
+_CANONICAL_SIZE = (512, 512)
+
+# Criterion-specific retake instructions shown to the user.
+RETAKE_GUIDANCE = {
+    "fundus_colour": (
+        "This does not look like a colour fundus (retina) photograph. Upload a colour fundus "
+        "image; red-free, grayscale, OCT, external-eye or other photographs are not supported."
+    ),
+    "texture": (
+        "The image contains far more fine detail than a fundus photograph (e.g. text, a pattern "
+        "or noise). Upload a colour fundus photograph."
+    ),
+    "dark_border": (
+        "No dark background was found around the retina. If this is a cropped image, upload the "
+        "full, uncropped fundus photograph."
+    ),
+    "field_of_view": (
+        "Centre the eye and move the camera closer so that the retina fills the circular field of view."
+    ),
+    "focus": (
+        "The retina is out of focus. Refocus on the retina, keep the camera steady, ask the patient "
+        "to keep still, and check that the lens is clean."
+    ),
+    "underexposure": (
+        "Too much of the retina is dark. Increase illumination/flash, check pupil dilation, and make "
+        "sure eyelids or eyelashes are not blocking the view."
+    ),
+    "overexposure": (
+        "Too much of the retina is washed out. Reduce flash intensity and adjust the camera angle "
+        "and working distance to avoid glare and reflections."
+    ),
+    "brightness": (
+        "Overall brightness is outside the expected range. Adjust illumination/exposure and retake."
+    ),
+}
+
 
 # ---------------------------------------------------------------------------
-# Internal helpers for ONNX inference (backwards compatibility & fallback)
+# Measurements
 # ---------------------------------------------------------------------------
 
-def _prepare_model_input(
-    image_path: Union[str, Path],
-    contract: Dict[str, Any],
-) -> np.ndarray:
+def _measure_quality_features(raw_rgb: np.ndarray, fov_bg_threshold: int,
+                              dark_corner_intensity: float = 25.0,
+                              corner_fraction: float = 0.05) -> Dict[str, float]:
     """
-    Resize and normalize the raw image specifically for the quality model,
-    using the model contract's own input_size and normalization spec.
-    """
-    import cv2
-    from PIL import Image
+    Compute deterministic plausibility / focus / illumination / FOV features.
 
-    path = Path(image_path)
-    if not path.is_file():
-        raise FileNotFoundError(f"Input image not found: {path}")
-
-    try:
-        with Image.open(path) as pil_img:
-            rgb_img = pil_img.convert("RGB")
-            raw_arr = np.array(rgb_img, dtype=np.uint8)
-    except Exception as exc:
-        raise ValueError(
-            f"Corrupted, invalid, or unsupported image file: {path}. Details: {exc}"
-        ) from exc
-
-    input_size: List[int] = contract["input_size"]
-    if len(input_size) != 2:
-        raise ValueError(
-            f"Contract input_size must be [H, W] (2 elements), got {input_size}"
-        )
-    target_h, target_w = int(input_size[0]), int(input_size[1])
-    resized = cv2.resize(raw_arr, (target_w, target_h), interpolation=cv2.INTER_LINEAR)
-
-    norm_spec = contract["normalization"]
-    if isinstance(norm_spec, dict):
-        norm_mean = norm_spec.get("mean", [0.0, 0.0, 0.0])
-        norm_std  = norm_spec.get("std",  [1.0, 1.0, 1.0])
-    else:
-        norm_mean = [0.0, 0.0, 0.0]
-        norm_std  = [1.0, 1.0, 1.0]
-
-    img_float = resized.astype(np.float32) / 255.0
-    mean = np.array(norm_mean, dtype=np.float32).reshape(1, 1, 3)
-    std  = np.array(norm_std,  dtype=np.float32).reshape(1, 1, 3)
-    img_float = (img_float - mean) / std
-
-    img_nchw = np.transpose(img_float, (2, 0, 1))[np.newaxis, ...]
-    return img_nchw.astype(np.float32)
-
-
-def _run_onnx_inference(
-    model_path: str,
-    input_array: np.ndarray,
-) -> np.ndarray:
-    """Run ONNX inference and return raw scores."""
-    try:
-        import onnxruntime as ort
-    except ImportError as exc:
-        raise RuntimeError(
-            "onnxruntime is not installed. Add it to requirements.txt and run "
-            "`pip install onnxruntime`."
-        ) from exc
-
-    session = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
-    input_name = session.get_inputs()[0].name
-    outputs = session.run(None, {input_name: input_array})
-    raw = np.array(outputs[0], dtype=np.float32).flatten()
-    return raw
-
-
-def _softmax(logits: np.ndarray) -> np.ndarray:
-    """Numerically stable softmax."""
-    shifted = logits - logits.max()
-    exp = np.exp(shifted)
-    return exp / exp.sum()
-
-
-# ---------------------------------------------------------------------------
-# Rule-based IQA baseline (blueprint K.2 / DEC-01 mandatory baseline).
-#
-# Requires no trained model or labelled dataset: measures focus (Laplacian
-# variance inside the detected field of view), illumination (mean level +
-# clipped dark/bright pixel fractions), and field-of-view coverage, then
-# applies documented threshold rules loaded from the model contract's
-# `model_file` (models/quality/iqa_thresholds.json). Every measured value is
-# reported in `reasons` so the decision is auditable — nothing is fabricated.
-# ---------------------------------------------------------------------------
-
-_FOCUS_CANONICAL_SIZE = (512, 512)  # focus/illumination measured in canonical space — scale-invariant
-
-
-def _measure_quality_features(raw_rgb: np.ndarray, fov_bg_threshold: int) -> Dict[str, float]:
-    """
-    Compute deterministic focus / illumination / FOV features for one image.
-
-    FOV area fraction is measured on the raw (native-resolution) frame, since it
-    reflects camera framing/centring. Focus (Laplacian variance) and illumination
-    are measured after resizing the cropped FOV to a fixed canonical resolution
-    (matching pipeline/preprocessing.py's target_size) — raw Laplacian variance is
-    resolution-dependent, so comparing it across images of different native sizes
-    without this step would bias the reject decision toward smaller source images.
+    * ``fov_area_fraction`` and ``dark_corner_count`` are measured on the raw
+      frame (they describe framing).
+    * Focus, brightness, clipping and colour ratios are measured inside the
+      field of view after resizing the cropped FOV to 512x512.
     """
     import cv2
-
-    from pipeline.preprocessing import crop_fov
 
     gray_full = cv2.cvtColor(raw_rgb, cv2.COLOR_RGB2GRAY)
     fov_mask_full = gray_full > fov_bg_threshold
@@ -150,156 +109,170 @@ def _measure_quality_features(raw_rgb: np.ndarray, fov_bg_threshold: int) -> Dic
     fov_px = int(np.count_nonzero(fov_mask_full))
     fov_area_fraction = float(fov_px) / float(total_px) if total_px > 0 else 0.0
 
+    h, w = gray_full.shape
+    k = max(2, int(corner_fraction * min(h, w)))
+    corners = [gray_full[:k, :k], gray_full[:k, -k:], gray_full[-k:, :k], gray_full[-k:, -k:]]
+    dark_corner_count = int(sum(float(c.mean()) <= dark_corner_intensity for c in corners))
+
+    features = {
+        "fov_area_fraction": fov_area_fraction,
+        "dark_corner_count": dark_corner_count,
+        "laplacian_variance": 0.0,
+        "mean_intensity": 0.0,
+        "dark_clipped_fraction": 1.0,
+        "bright_clipped_fraction": 0.0,
+        "red_green_ratio": 0.0,
+        "red_blue_ratio": 0.0,
+    }
     if fov_px == 0:
-        # Entire frame below background threshold — cannot measure focus/illumination meaningfully.
-        return {
-            "fov_area_fraction": 0.0,
-            "laplacian_variance": 0.0,
-            "mean_intensity": 0.0,
-            "dark_clipped_fraction": 1.0,
-            "bright_clipped_fraction": 0.0,
-        }
+        return features  # entirely black frame
 
     try:
         cropped = crop_fov(raw_rgb, threshold=fov_bg_threshold, margin=0)
     except ValueError:
         cropped = raw_rgb
-
-    canonical = cv2.resize(cropped, _FOCUS_CANONICAL_SIZE, interpolation=cv2.INTER_AREA)
+    canonical = cv2.resize(cropped, _CANONICAL_SIZE, interpolation=cv2.INTER_AREA)
     gray_c = cv2.cvtColor(canonical, cv2.COLOR_RGB2GRAY)
     fov_mask_c = gray_c > fov_bg_threshold
-    fov_px_c = int(np.count_nonzero(fov_mask_c))
+    n_fov_c = int(np.count_nonzero(fov_mask_c))
+    if n_fov_c < 2:
+        return features
 
-    if fov_px_c < 2:
-        laplacian_variance = 0.0
-        mean_intensity = 0.0
-        dark_clipped_fraction = 1.0
-        bright_clipped_fraction = 0.0
-    else:
-        fov_pixels_c = gray_c[fov_mask_c]
-        laplacian = cv2.Laplacian(gray_c, cv2.CV_64F)
-        laplacian_variance = float(np.var(laplacian[fov_mask_c]))
-        mean_intensity = float(np.mean(fov_pixels_c))
-        dark_clipped_fraction = float(np.count_nonzero(fov_pixels_c < 15)) / float(fov_px_c)
-        bright_clipped_fraction = float(np.count_nonzero(fov_pixels_c > 245)) / float(fov_px_c)
+    fov_gray = gray_c[fov_mask_c]
+    laplacian = cv2.Laplacian(gray_c, cv2.CV_64F)
+    rgb_means = canonical[fov_mask_c].astype(np.float64).mean(axis=0)
+    eps = 1e-6
+    features.update({
+        "laplacian_variance": float(np.var(laplacian[fov_mask_c])),
+        "mean_intensity": float(np.mean(fov_gray)),
+        "dark_clipped_fraction": float(np.count_nonzero(fov_gray < 15)) / n_fov_c,
+        "bright_clipped_fraction": float(np.count_nonzero(fov_gray > 245)) / n_fov_c,
+        "red_green_ratio": float(rgb_means[0] / (rgb_means[1] + eps)),
+        "red_blue_ratio": float(rgb_means[0] / (rgb_means[2] + eps)),
+    })
+    return features
 
+
+# ---------------------------------------------------------------------------
+# Decision
+# ---------------------------------------------------------------------------
+
+def _criterion(key: str, name: str, measured: float, rule: str, status: str) -> Dict[str, Any]:
     return {
-        "fov_area_fraction": fov_area_fraction,
-        "laplacian_variance": laplacian_variance,
-        "mean_intensity": mean_intensity,
-        "dark_clipped_fraction": dark_clipped_fraction,
-        "bright_clipped_fraction": bright_clipped_fraction,
+        "key": key,
+        "name": name,
+        "measured": measured,
+        "rule": rule,
+        "status": status,  # "PASS" | "BORDERLINE" | "FAIL"
+        "guidance": RETAKE_GUIDANCE.get(key, "") if status != "PASS" else "",
     }
 
 
-def _rule_based_quality_decision(
-    features: Dict[str, float],
-    thresholds: Dict[str, Any],
-) -> Dict[str, Any]:
-    """Apply documented threshold rules to measured features. Returns label, score, reasons."""
+def _rule_based_quality_decision(features: Dict[str, float], thresholds: Dict[str, Any]) -> Dict[str, Any]:
+    """Apply the threshold rules. Returns label, criteria, reasons, guidance and a heuristic index."""
+    plaus = thresholds.get("plausibility", {})
     fov_cfg = thresholds.get("fov", {})
     focus_cfg = thresholds.get("focus", {})
     illum_cfg = thresholds.get("illumination", {})
+    f = features
+    criteria: List[Dict[str, Any]] = []
 
-    fov_frac = features["fov_area_fraction"]
-    lap_var = features["laplacian_variance"]
-    mean_i = features["mean_intensity"]
-    dark_frac = features["dark_clipped_fraction"]
-    bright_frac = features["bright_clipped_fraction"]
+    # ---- 1. Fundus plausibility ----
+    min_rg = float(plaus.get("min_red_green_ratio", 1.4))
+    min_rb = float(plaus.get("min_red_blue_ratio", 2.0))
+    colour_ok = f["red_green_ratio"] >= min_rg and f["red_blue_ratio"] >= min_rb
+    criteria.append(_criterion(
+        "fundus_colour", "Fundus colour (red/green, red/blue)",
+        round(min(f["red_green_ratio"], 1e6), 2),
+        f"red/green >= {min_rg}, red/blue >= {min_rb} (measured red/blue {min(f['red_blue_ratio'], 1e6):.2f})",
+        "PASS" if colour_ok else "FAIL"))
 
-    reject_reasons: List[str] = []
-    borderline_reasons: List[str] = []
+    max_lap = float(plaus.get("max_laplacian_variance", 500.0))
+    criteria.append(_criterion(
+        "texture", "Texture plausibility (Laplacian variance upper limit)",
+        round(f["laplacian_variance"], 1), f"<= {max_lap:.0f}",
+        "PASS" if f["laplacian_variance"] <= max_lap else "FAIL"))
 
+    min_dark_corners = int(plaus.get("min_dark_corners", 1))
+    criteria.append(_criterion(
+        "dark_border", "Dark background around the field of view",
+        f["dark_corner_count"], f">= {min_dark_corners} of 4 corners dark (warning only)",
+        "PASS" if f["dark_corner_count"] >= min_dark_corners else "BORDERLINE"))
+
+    # ---- 2. Image quality ----
     reject_fov = float(fov_cfg.get("reject_min_area_fraction", 0.28))
     borderline_fov = float(fov_cfg.get("borderline_min_area_fraction", 0.42))
-    if fov_frac < reject_fov:
-        reject_reasons.append(f"field of view too small ({fov_frac:.1%} of frame, need >= {reject_fov:.0%})")
-    elif fov_frac < borderline_fov:
-        borderline_reasons.append(f"field of view partially cropped ({fov_frac:.1%} of frame)")
+    fov = f["fov_area_fraction"]
+    criteria.append(_criterion(
+        "field_of_view", "Field-of-view area (fraction of frame)", round(fov, 3),
+        f"FAIL < {reject_fov}, BORDERLINE < {borderline_fov}",
+        "FAIL" if fov < reject_fov else "BORDERLINE" if fov < borderline_fov else "PASS"))
 
     reject_focus = float(focus_cfg.get("reject_max_laplacian_variance", 25.0))
     borderline_focus = float(focus_cfg.get("borderline_max_laplacian_variance", 90.0))
-    if lap_var < reject_focus:
-        reject_reasons.append(f"severe blur (focus score {lap_var:.1f}, need >= {reject_focus:.0f})")
-    elif lap_var < borderline_focus:
-        borderline_reasons.append(f"reduced sharpness (focus score {lap_var:.1f})")
+    lap = f["laplacian_variance"]
+    criteria.append(_criterion(
+        "focus", "Focus (Laplacian variance)", round(lap, 1),
+        f"FAIL < {reject_focus:.0f}, BORDERLINE < {borderline_focus:.0f}",
+        "FAIL" if lap < reject_focus else "BORDERLINE" if lap < borderline_focus else "PASS"))
 
-    reject_dark = float(illum_cfg.get("reject_max_dark_clipped_fraction", 0.35))
-    reject_bright = float(illum_cfg.get("reject_max_bright_clipped_fraction", 0.20))
-    borderline_dark = float(illum_cfg.get("borderline_max_dark_clipped_fraction", 0.15))
-    borderline_bright = float(illum_cfg.get("borderline_max_bright_clipped_fraction", 0.08))
-    if dark_frac > reject_dark:
-        reject_reasons.append(f"severe underexposure ({dark_frac:.1%} of FOV near-black)")
-    elif dark_frac > borderline_dark:
-        borderline_reasons.append(f"partial underexposure ({dark_frac:.1%} of FOV near-black)")
-    if bright_frac > reject_bright:
-        reject_reasons.append(f"severe overexposure/glare ({bright_frac:.1%} of FOV near-white)")
-    elif bright_frac > borderline_bright:
-        borderline_reasons.append(f"partial overexposure/glare ({bright_frac:.1%} of FOV near-white)")
+    r_dark = float(illum_cfg.get("reject_max_dark_clipped_fraction", 0.35))
+    b_dark = float(illum_cfg.get("borderline_max_dark_clipped_fraction", 0.15))
+    d = f["dark_clipped_fraction"]
+    criteria.append(_criterion(
+        "underexposure", "Near-black pixels in field of view", round(d, 3),
+        f"FAIL > {r_dark}, BORDERLINE > {b_dark}",
+        "FAIL" if d > r_dark else "BORDERLINE" if d > b_dark else "PASS"))
 
-    ideal_lo, ideal_hi = illum_cfg.get("ideal_mean_range", [60, 200])
+    r_bright = float(illum_cfg.get("reject_max_bright_clipped_fraction", 0.20))
+    b_bright = float(illum_cfg.get("borderline_max_bright_clipped_fraction", 0.08))
+    b = f["bright_clipped_fraction"]
+    criteria.append(_criterion(
+        "overexposure", "Near-white pixels in field of view", round(b, 3),
+        f"FAIL > {r_bright}, BORDERLINE > {b_bright}",
+        "FAIL" if b > r_bright else "BORDERLINE" if b > b_bright else "PASS"))
+
+    lo, hi = illum_cfg.get("ideal_mean_range", [60, 200])
     slack = float(illum_cfg.get("borderline_mean_slack", 40))
-    if mean_i < (float(ideal_lo) - slack) or mean_i > (float(ideal_hi) + slack):
-        reject_reasons.append(f"illumination far outside expected range (mean intensity {mean_i:.0f})")
-    elif mean_i < ideal_lo or mean_i > ideal_hi:
-        borderline_reasons.append(f"illumination slightly outside ideal range (mean intensity {mean_i:.0f})")
+    m = f["mean_intensity"]
+    far = m < float(lo) - slack or m > float(hi) + slack
+    near = m < float(lo) or m > float(hi)
+    criteria.append(_criterion(
+        "brightness", "Mean brightness (0-255)", round(m, 1),
+        f"ideal {lo}-{hi}; FAIL beyond +/-{slack:.0f}",
+        "FAIL" if far else "BORDERLINE" if near else "PASS"))
 
-    if reject_reasons:
-        label = "REJECT"
-        reasons = reject_reasons
-    elif borderline_reasons:
-        label = "BORDERLINE"
-        reasons = borderline_reasons
-    else:
-        label = "GOOD"
-        reasons = ["focus, illumination, and field of view all within expected range"]
+    # ---- Overall label ----
+    statuses = [c["status"] for c in criteria]
+    label = "REJECT" if "FAIL" in statuses else "BORDERLINE" if "BORDERLINE" in statuses else "GOOD"
+    is_plausible_fundus = all(c["status"] != "FAIL" for c in criteria if c["key"] in ("fundus_colour", "texture"))
 
-    # Deterministic composite score in [0, 1]: how far the worst measured
-    # criterion sits past its GOOD threshold (a heuristic severity index for
-    # display, NOT a calibrated probability — every input value is reported
-    # in `reasons` above so the score is always auditable).
-    margins = [
-        min(1.0, fov_frac / borderline_fov) if borderline_fov > 0 else 1.0,
-        min(1.0, lap_var / borderline_focus) if borderline_focus > 0 else 1.0,
-        1.0 - min(1.0, dark_frac / max(borderline_dark, 1e-6)),
-        1.0 - min(1.0, bright_frac / max(borderline_bright, 1e-6)),
-    ]
-    composite = float(np.clip(np.mean(margins), 0.0, 1.0))
-
+    flagged = [c for c in criteria if c["status"] == ("FAIL" if label == "REJECT" else "BORDERLINE")]
     if label == "GOOD":
-        score = float(np.clip(0.55 + 0.45 * composite, 0.0, 1.0))
-        probs = {"good": score, "borderline": (1.0 - score) * 0.7, "reject": (1.0 - score) * 0.3}
-    elif label == "BORDERLINE":
-        score = float(np.clip(0.45 + 0.20 * composite, 0.35, 0.75))
-        probs = {"good": (1.0 - score) * 0.4, "borderline": score, "reject": (1.0 - score) * 0.6}
+        reasons = ["all plausibility and quality criteria are within their thresholds"]
     else:
-        score = float(np.clip(0.55 + 0.35 * (1.0 - composite), 0.35, 0.95))
-        probs = {"good": (1.0 - score) * 0.15, "borderline": (1.0 - score) * 0.85, "reject": score}
+        reasons = [f"{c['name']}: measured {c['measured']} ({c['rule']})" for c in flagged]
+    guidance = [c["guidance"] for c in flagged if c["guidance"]]
 
-    total = sum(probs.values())
-    probs = {k: v / total for k, v in probs.items()}
+    # Heuristic index in [0, 1] summarising distance from the GOOD thresholds.
+    # It is a display aid, NOT a probability; the label comes from the rules above.
+    margins = [
+        min(1.0, fov / borderline_fov) if borderline_fov > 0 else 1.0,
+        min(1.0, lap / borderline_focus) if borderline_focus > 0 else 1.0,
+        1.0 - min(1.0, d / max(b_dark, 1e-6)),
+        1.0 - min(1.0, b / max(b_bright, 1e-6)),
+    ]
+    heuristic_index = float(np.clip(np.mean(margins), 0.0, 1.0)) if is_plausible_fundus else 0.0
 
     return {
         "quality_label": label,
-        "quality_score": score,
-        "probabilities": probs,
+        "quality_score": heuristic_index,
+        "is_plausible_fundus": is_plausible_fundus,
+        "criteria": criteria,
         "reasons": reasons,
+        "retake_guidance": guidance,
         "measured": features,
     }
-
-
-def _run_rule_based_quality_gate(image_path: Path, contract: Dict[str, Any], thresholds_path: str) -> Dict[str, Any]:
-    """Rule-based IQA inference path — no model artifact, no torch/onnxruntime required."""
-    from pipeline.preprocessing import load_image
-
-    with open(thresholds_path, "r", encoding="utf-8") as f:
-        thresholds = json.load(f)
-
-    fov_bg_threshold = int(thresholds.get("fov", {}).get("background_intensity_threshold", 10))
-    raw_rgb = load_image(image_path)
-    features = _measure_quality_features(raw_rgb, fov_bg_threshold)
-    decision = _rule_based_quality_decision(features, thresholds)
-    return decision
 
 
 # ---------------------------------------------------------------------------
@@ -312,110 +285,71 @@ def run_quality_gate(
     preprocessing_config: Union[str, Path] = "configs/preprocessing.json",
 ) -> Dict[str, Any]:
     """
-    Phase 1 entry point — assess the quality of a raw fundus image.
+    Phase 1 entry point: assess plausibility and quality of a raw fundus image.
 
-    Steps:
-    1. Load and validate the quality model contract.
-    2. Resolve the model path (raises ModelArtifactNotFoundError if absent).
-    3. Run quality inference (using EyeQ PyTorch ensemble or ONNX engine per contract).
-    4. Independently call preprocessing.preprocess() to produce the downstream image.
+    Returns a dict with:
+        quality_label       "GOOD" | "BORDERLINE" | "REJECT"
+        quality_score       heuristic index in [0, 1] (display aid, not a probability)
+        is_plausible_fundus False when the colour or texture checks fail
+        criteria            list of per-criterion dicts (measured, rule, status, guidance)
+        reasons             human-readable reasons for the label
+        retake_guidance     instructions for the criteria that caused the label
+        measured            raw feature values
+        preprocessed_image  float32 RGB (512x512); None only for a REJECT image that cannot be preprocessed
+        model_name          name from models/quality/metadata.json
 
-    Args:
-        image_path:           Path to the raw fundus image (jpg / png).
-        model_dir:            Directory containing quality model artifact + metadata.json.
-                              Defaults to 'models/quality' (project-relative).
-        preprocessing_config: Path to configs/preprocessing.json used for the downstream
-                              preprocessed_image (independent of model input preparation).
-
-    Returns:
-        dict with keys:
-            quality_label      (str)  — one of the contract's class_labels ("GOOD", "BORDERLINE", "REJECT")
-            quality_score      (float)— confidence for the predicted class in [0, 1]
-            preprocessed_image (np.ndarray) — float32 array from preprocessing.preprocess()
-            probabilities      (dict, optional) — class probability breakdown
-
-    Raises:
-        FileNotFoundError:          If metadata.json is missing from model_dir or image not found.
-        ModelContractError:         If metadata.json is invalid or incomplete.
-        ModelArtifactNotFoundError: If the model file is not present.
-        ValueError:                 If the image is corrupted or unreadable.
+    Raises FileNotFoundError / ModelContractError / ModelArtifactNotFoundError if
+    the threshold file or its metadata is missing, and ValueError for an
+    unreadable image.
     """
-    model_dir = Path(model_dir)
-
-    # ---- 1. Load and validate contract ----
+    model_dir = project_path(model_dir)
     try:
         contract = load_contract(model_dir, "classifier")
     except FileNotFoundError as exc:
         raise FileNotFoundError(
-            f"model artifact missing — Phase 1 cannot run: "
-            f"metadata.json not found in '{model_dir}'. "
-            f"(Original error: {exc})"
+            f"model artifact missing — Phase 1 cannot run: metadata.json not found in '{model_dir}'. ({exc})"
         ) from exc
-
-    # ---- 2. Resolve model path — fail loudly if absent ----
     try:
-        model_path = resolve_model_path(model_dir, contract)
+        thresholds_path = resolve_model_path(model_dir, contract)
     except ModelArtifactNotFoundError as exc:
         raise ModelArtifactNotFoundError(
-            f"model artifact missing — Phase 1 cannot run: "
-            f"model file '{contract.get('model_file')}' not found in '{model_dir}'. "
-            f"(Original error: {exc})"
+            f"model artifact missing — Phase 1 cannot run: threshold file '{contract.get('model_file')}' "
+            f"not found in '{model_dir}'. ({exc})"
         ) from exc
 
-    # Verify input image exists
+    framework = str(contract.get("framework", "")).lower()
+    if framework != "rule_based":
+        raise ModelContractError(
+            f"models/quality/metadata.json declares framework '{framework}', but this release only "
+            "implements the rule-based quality gate ('rule_based')."
+        )
+
     img_path = Path(image_path)
     if not img_path.is_file():
         raise FileNotFoundError(f"Input image not found: {img_path}")
 
-    # ---- 3. Inference based on contract framework ----
-    framework = str(contract.get("framework", "onnx")).lower()
-    reasons: List[str] = []
-    measured: Dict[str, float] = {}
+    with open(thresholds_path, "r", encoding="utf-8") as fh:
+        thresholds = json.load(fh)
+    plaus = thresholds.get("plausibility", {})
+    fov_bg_threshold = int(thresholds.get("fov", {}).get("background_intensity_threshold", 10))
 
-    if framework == "rule_based":
-        decision = _run_rule_based_quality_gate(img_path, contract, model_path)
-        quality_label = decision["quality_label"]
-        quality_score = float(decision["quality_score"])
-        probabilities = decision["probabilities"]
-        reasons = decision["reasons"]
-        measured = decision["measured"]
-    elif framework == "pytorch":
-        from pipeline.quality_service import get_quality_service
-        service = get_quality_service()
-        pred = service.predict(img_path)
-        quality_label = pred["netra_label"]
-        quality_score = float(pred["confidence"])
-        probabilities = pred.get("netra_probabilities")
-    else:
-        # ONNX inference path
-        model_input = _prepare_model_input(img_path, contract)
-        raw_scores = _run_onnx_inference(model_path, model_input)
-        probs = _softmax(raw_scores)
-        predicted_idx = int(np.argmax(probs))
+    raw_rgb = load_image(img_path)
+    features = _measure_quality_features(
+        raw_rgb, fov_bg_threshold,
+        dark_corner_intensity=float(plaus.get("dark_corner_intensity", 25)),
+        corner_fraction=float(plaus.get("corner_fraction", 0.05)),
+    )
+    decision = _rule_based_quality_decision(features, thresholds)
 
-        class_labels: List[str] = contract["class_labels"]
-        if predicted_idx >= len(class_labels):
-            raise ValueError(
-                f"Model output index {predicted_idx} is out of range for "
-                f"class_labels {class_labels} (length {len(class_labels)})."
-            )
+    # Preprocessed image for later phases (and for display). For a rejected
+    # image that cannot be preprocessed at all (e.g. an all-black frame) it is None.
+    try:
+        preprocessed_image = preprocess(img_path, config_path=preprocessing_config)
+    except ValueError:
+        if decision["quality_label"] != "REJECT":
+            raise
+        preprocessed_image = None
 
-        quality_label = class_labels[predicted_idx]
-        quality_score = float(probs[predicted_idx])
-        probabilities = {
-            class_labels[i].lower(): float(probs[i])
-            for i in range(len(class_labels))
-        }
-
-    # ---- 4. Preprocessed image for downstream phases (TASK-003 path) ----
-    preprocessed_image: np.ndarray = preprocess(img_path, config_path=preprocessing_config)
-
-    return {
-        "quality_label": quality_label,
-        "quality_score": quality_score,
-        "preprocessed_image": preprocessed_image,
-        "probabilities": probabilities,
-        "reasons": reasons,
-        "measured": measured,
-        "model_name": str(contract.get("model_name", "unknown")),
-    }
+    decision["preprocessed_image"] = preprocessed_image
+    decision["model_name"] = str(contract.get("model_name", "unknown"))
+    return decision

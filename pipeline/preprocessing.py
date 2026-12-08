@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+
+from pipeline.paths import project_path
 from typing import Any, Dict, List, Sequence, Tuple, Union
 
 import cv2
@@ -31,7 +33,7 @@ def load_config(config_path: Union[str, Path] = "configs/preprocessing.json") ->
         FileNotFoundError: If the configuration file does not exist.
         ValueError: If configuration JSON is malformed.
     """
-    path = Path(config_path)
+    path = project_path(config_path)
     if not path.is_file():
         raise FileNotFoundError(f"Preprocessing configuration file not found: {path}")
 

@@ -1,21 +1,43 @@
 {
   "model_name": "rule_based_iqa_v1",
-  "model_version": "1.0.0",
-  "input_size": [512, 512],
+  "model_version": "1.1.0",
+  "input_size": [
+    512,
+    512
+  ],
   "channels": 3,
   "normalization": {
     "type": "none",
-    "mean": [0.0, 0.0, 0.0],
-    "std": [1.0, 1.0, 1.0]
+    "mean": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "std": [
+      1.0,
+      1.0,
+      1.0
+    ]
   },
   "model_file": "iqa_thresholds.json",
   "framework": "rule_based",
-  "training_dataset": "None — heuristic thresholds, not fitted on labelled data (see model card)",
-  "preprocessing": ["fov_crop", "focus_variance", "illumination_stats"],
+  "training_dataset": "None. Heuristic thresholds, not fitted on labelled data (see docs/model_cards/quality.md)",
+  "preprocessing": [
+    "fov_crop",
+    "colour_ratio",
+    "texture_upper_limit",
+    "dark_corner_check",
+    "focus_variance",
+    "illumination_stats"
+  ],
   "eval_metrics": {
-    "note": "Not yet benchmarked against a labelled quality dataset (EyeQ / DDR ungradable). This is the mandatory rule-based baseline per blueprint K.2 (DEC-01); a learned classifier will replace/augment it once EyeQ or DDR is available and only if it beats this baseline on the false-\"Gradable\" rate (the safety-critical metric)."
+    "note": "Not benchmarked against a labelled image-quality dataset (e.g. EyeQ). Robustness checks on synthetic non-retinal images and transformed fundus images are reported in docs/EVALUATION.md."
   },
-  "class_labels": ["GOOD", "BORDERLINE", "REJECT"],
-  "output_format": "rule_based_scores",
-  "threshold": 0.5
+  "class_labels": [
+    "GOOD",
+    "BORDERLINE",
+    "REJECT"
+  ],
+  "output_format": "rule_based_criteria",
+  "threshold": null
 }

@@ -23,6 +23,8 @@ from typing import Any, Dict, List, Union
 
 import numpy as np
 
+from pipeline.onnx_session import get_session
+from pipeline.paths import project_path
 from pipeline.contract import (
     ModelArtifactNotFoundError,
     ModelContractError,
@@ -49,15 +51,7 @@ def _run_onnx_inference(model_path: str, input_array: np.ndarray) -> np.ndarray:
     Raises:
         RuntimeError: If onnxruntime is not installed or inference fails.
     """
-    try:
-        import onnxruntime as ort
-    except ImportError as exc:
-        raise RuntimeError(
-            "onnxruntime is not installed. Add it to requirements.txt and run "
-            "`pip install onnxruntime`."
-        ) from exc
-
-    session = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
+    session = get_session(model_path)
     input_name = session.get_inputs()[0].name
     outputs = session.run(None, {input_name: input_array})
     return np.array(outputs[0], dtype=np.float32)
@@ -154,53 +148,43 @@ def _threshold_to_binary_mask(
     return binary
 
 
+def _to_display_rgb(preprocessed_image: np.ndarray) -> np.ndarray:
+    """Convert a preprocessed image (float32 [0,1] or uint8, RGB order) to a uint8 RGB copy.
+
+    Colour-space contract: every image array passed between pipeline modules and
+    to the web app is in RGB channel order. OpenCV is used here only for drawing
+    and resizing, which do not depend on channel order, so no RGB<->BGR
+    conversion is needed anywhere in this module.
+    """
+    if np.issubdtype(preprocessed_image.dtype, np.floating):
+        return (np.clip(preprocessed_image, 0.0, 1.0) * 255.0).astype(np.uint8)
+    return np.clip(preprocessed_image, 0, 255).astype(np.uint8).copy()
+
+
+# Semantic overlay colours (RGB). The web app's per-class lesion cards use the same values.
+VESSEL_COLOR_RGB = (0, 255, 0)      # green
+LESION_COLORS_RGB = {
+    "HE": (255, 0, 0),              # red    - haemorrhages
+    "EX": (255, 200, 0),            # yellow - hard exudates
+    "SE": (0, 100, 255),            # blue   - soft exudates / cotton-wool spots
+}
+MA_COLOR_RGB = (255, 0, 0)          # red - estimated microaneurysm detections (own image, not mixed with HE)
+
+
 def _draw_vessel_overlay(
     preprocessed_image: np.ndarray,
     vessel_mask: np.ndarray,
-    overlay_color: tuple = (0, 255, 0),
+    overlay_color: tuple = VESSEL_COLOR_RGB,
     alpha: float = 0.4,
 ) -> np.ndarray:
-    """
-    Draw the vessel mask as a semi-transparent coloured overlay on the image.
-
-    The base image is converted to uint8 BGR for display.  Mask pixels are
-    blended with ``overlay_color`` at opacity ``alpha``; non-mask pixels are
-    unchanged.
-
-    Args:
-        preprocessed_image: HWC float32 or uint8 source image.
-        vessel_mask:        HW binary mask (values 0 or 255).
-        overlay_color:      BGR colour for the vessel overlay (default: green).
-        alpha:              Blend factor for mask pixels (0 = invisible, 1 = solid).
-
-    Returns:
-        HWC uint8 BGR image with the vessel overlay applied.
-    """
+    """Blend the vessel mask onto the image in ``overlay_color``. Returns uint8 RGB (H, W, 3)."""
     import cv2
 
-    # Convert source to uint8 BGR
-    if preprocessed_image.dtype == np.float32:
-        base_bgr = cv2.cvtColor(
-            (np.clip(preprocessed_image, 0.0, 1.0) * 255.0).astype(np.uint8),
-            cv2.COLOR_RGB2BGR,
-        )
-    else:
-        base_bgr = cv2.cvtColor(preprocessed_image.astype(np.uint8), cv2.COLOR_RGB2BGR)
+    base_rgb = _to_display_rgb(preprocessed_image)
+    overlay = base_rgb.copy()
+    overlay[vessel_mask > 0] = overlay_color
+    return cv2.addWeighted(base_rgb, 1.0 - alpha, overlay, alpha, 0)
 
-    overlay = base_bgr.copy()
-    mask_bool = vessel_mask > 0
-
-    # Fill mask region with overlay_color
-    overlay[mask_bool] = overlay_color
-
-    # Blend overlay with base
-    result = cv2.addWeighted(base_bgr, 1.0 - alpha, overlay, alpha, 0)
-    return result
-
-
-# ---------------------------------------------------------------------------
-# TASK-006: Vessel Segmentation — Public API
-# ---------------------------------------------------------------------------
 
 def run_vessel_segmentation(
     preprocessed_image: np.ndarray,
@@ -232,7 +216,7 @@ def run_vessel_segmentation(
     Returns:
         dict with keys:
             vessel_mask    (np.ndarray, uint8, HW)  — binary mask, 0 or 255
-            vessel_overlay (np.ndarray, uint8, HWC) — BGR image with mask overlay
+            vessel_overlay (np.ndarray, uint8, HWC) — RGB image with mask overlay
 
     Raises:
         FileNotFoundError:          If metadata.json is missing from model_dir.
@@ -240,7 +224,7 @@ def run_vessel_segmentation(
         ModelArtifactNotFoundError: If the ONNX model file is not yet present.
         ValueError:                 If preprocessed_image has an unexpected shape.
     """
-    model_dir = Path(model_dir)
+    model_dir = project_path(model_dir)
 
     # ---- 1. Load and validate contract ----
     try:
@@ -259,7 +243,6 @@ def run_vessel_segmentation(
         raise ModelArtifactNotFoundError(
             f"model artifact missing — Phase 2 vessel segmentation cannot run: "
             f"ONNX model file '{contract.get('model_file')}' not found in '{model_dir}'. "
-            f"Deliver the MATLAB-exported ONNX artifact to complete Phase 2. "
             f"(Original error: {exc})"
         ) from exc
 
@@ -301,64 +284,17 @@ def _draw_lesion_overlay(
     se_mask: np.ndarray,
     alpha: float = 0.45,
 ) -> np.ndarray:
-    """
-    Composite three lesion masks onto the source image as distinctly-coloured
-    semi-transparent overlays.
-
-    Colour assignments (BGR):
-        HE (Haemorrhages)      — red   (0,   0,   255)
-        EX (Hard Exudates)     — yellow(0,   200, 255)
-        SE (Soft Exudates/CWS) — blue  (255, 100, 0  )
-
-    Pixels that belong to more than one mask class are drawn in the colour of
-    the last class applied (SE > EX > HE, since later writes overwrite), which
-    is acceptable at hackathon-prototype fidelity.
-
-    Args:
-        preprocessed_image: HWC float32 or uint8 source image (RGB or float [0,1]).
-        he_mask:  HW uint8 binary mask (0 / 255) for haemorrhages.
-        ex_mask:  HW uint8 binary mask (0 / 255) for hard exudates.
-        se_mask:  HW uint8 binary mask (0 / 255) for soft exudates / cotton-wool spots.
-        alpha:    Blend factor for masked pixels (0 = invisible, 1 = solid colour).
-
-    Returns:
-        HWC uint8 BGR image with lesion overlay applied.
-    """
+    """Composite the HE/EX/SE masks onto the image in their semantic colours
+    (``LESION_COLORS_RGB``). Where masks overlap, the later class (SE over EX
+    over HE) is drawn on top. Returns uint8 RGB (H, W, 3)."""
     import cv2
 
-    # Convert source to uint8 BGR
-    if preprocessed_image.dtype == np.float32:
-        base_bgr = cv2.cvtColor(
-            (np.clip(preprocessed_image, 0.0, 1.0) * 255.0).astype(np.uint8),
-            cv2.COLOR_RGB2BGR,
-        )
-    else:
-        base_bgr = cv2.cvtColor(preprocessed_image.astype(np.uint8), cv2.COLOR_RGB2BGR)
+    base_rgb = _to_display_rgb(preprocessed_image)
+    overlay = base_rgb.copy()
+    for mask, name in ((he_mask, "HE"), (ex_mask, "EX"), (se_mask, "SE")):
+        overlay[mask > 0] = LESION_COLORS_RGB[name]
+    return cv2.addWeighted(base_rgb, 1.0 - alpha, overlay, alpha, 0)
 
-    overlay = base_bgr.copy()
-
-    # BGR colours — deliberately distinct so all three classes are visually separable
-    _LESION_COLORS = {
-        "HE": (0,   0,   255),   # red
-        "EX": (0,   200, 255),   # yellow
-        "SE": (255, 100, 0),     # blue-orange
-    }
-
-    for mask, color in (
-        (he_mask, _LESION_COLORS["HE"]),
-        (ex_mask, _LESION_COLORS["EX"]),
-        (se_mask, _LESION_COLORS["SE"]),
-    ):
-        mask_bool = mask > 0
-        overlay[mask_bool] = color
-
-    result = cv2.addWeighted(base_bgr, 1.0 - alpha, overlay, alpha, 0)
-    return result
-
-
-# ---------------------------------------------------------------------------
-# TASK-007: Lesion Segmentation — Public API
-# ---------------------------------------------------------------------------
 
 def run_lesion_segmentation(
     preprocessed_image: np.ndarray,
@@ -370,7 +306,7 @@ def run_lesion_segmentation(
     Loads the HE/EX/SE multi-channel segmentation ONNX model via the model
     contract, runs inference on the preprocessed image, and returns three
     separate binary masks plus derived scalar features used downstream by
-    Phase 3's decision fusion.
+    the Phase 3 report (they are displayed and logged, not used by the referral rule).
 
     Lesion reporting follows the project specification strictly:
       - HE, EX, and SE are returned as separate binary masks (never merged).
@@ -410,7 +346,7 @@ def run_lesion_segmentation(
             se_mask        (np.ndarray, uint8, HW)  — binary mask, 0 or 255
             he_presence    (bool)                   — True if HE pixels exceed threshold
             ex_area        (float)                  — EX coverage fraction [0, 1]
-            lesion_overlay (np.ndarray, uint8, HWC) — BGR image with mask overlay
+            lesion_overlay (np.ndarray, uint8, HWC) — RGB image with mask overlay
 
     Raises:
         FileNotFoundError:          If metadata.json is missing from model_dir.
@@ -419,7 +355,7 @@ def run_lesion_segmentation(
         ValueError:                 If preprocessed_image has an unexpected shape,
                                     or if mask_labels is missing required lesion types.
     """
-    model_dir = Path(model_dir)
+    model_dir = project_path(model_dir)
 
     # ---- 1. Load and validate contract ----
     try:
@@ -438,7 +374,6 @@ def run_lesion_segmentation(
         raise ModelArtifactNotFoundError(
             f"model artifact missing — Phase 2 lesion segmentation cannot run: "
             f"ONNX model file '{contract.get('model_file')}' not found in '{model_dir}'. "
-            f"Deliver the MATLAB-exported ONNX artifact to complete Phase 2. "
             f"(Original error: {exc})"
         ) from exc
 
@@ -711,44 +646,18 @@ def _prepare_patch_input(
 def _draw_ma_overlay(
     preprocessed_image: "np.ndarray",
     ma_locations: list,
-    dot_color: tuple = (0, 0, 255),
+    dot_color: tuple = MA_COLOR_RGB,
     dot_radius: int = 5,
 ) -> "np.ndarray":
-    """
-    Draw detected MA candidate locations as coloured dots on the image.
-
-    Args:
-        preprocessed_image: HWC float32 or uint8 source image (RGB or float [0,1]).
-        ma_locations:       List of (row, col) tuples for each confirmed MA centre.
-        dot_color:          BGR colour for the MA dots (default: red).
-        dot_radius:         Radius of each drawn circle in pixels.
-
-    Returns:
-        HWC uint8 BGR image with MA locations marked.
-    """
+    """Draw a circle at each estimated MA location. Returns uint8 RGB (H, W, 3)."""
     import cv2
 
-    if preprocessed_image.dtype == np.float32:
-        base_bgr = cv2.cvtColor(
-            (np.clip(preprocessed_image, 0.0, 1.0) * 255.0).astype(np.uint8),
-            cv2.COLOR_RGB2BGR,
-        )
-    else:
-        base_bgr = cv2.cvtColor(preprocessed_image.astype(np.uint8), cv2.COLOR_RGB2BGR)
-
-    result = base_bgr.copy()
+    result = _to_display_rgb(preprocessed_image)
     for (row, col) in ma_locations:
-        cv2.circle(
-            result, center=(col, row), radius=dot_radius,
-            color=dot_color, thickness=2, lineType=cv2.LINE_AA,
-        )
-
+        cv2.circle(result, center=(col, row), radius=dot_radius,
+                   color=dot_color, thickness=2, lineType=cv2.LINE_AA)
     return result
 
-
-# ---------------------------------------------------------------------------
-# TASK-008: MA Detection — Public API
-# ---------------------------------------------------------------------------
 
 def run_ma_detection(
     preprocessed_image: np.ndarray,
@@ -767,11 +676,16 @@ def run_ma_detection(
     Stage B — CNN false-positive reducer:
         For each candidate location, a square patch of size contract["patch_size"]
         (default 32) is extracted and run through the ONNX model given in
-        contract["fp_reducer_model_file"].  Only candidates whose predicted class
-        matches contract["ma_positive_class_index"] (default 1) are kept as true MAs.
+        contract["fp_reducer_model_file"]. A candidate is kept when the model's
+        P(MA) >= contract["threshold"], a documented FROC operating point
+        (see docs/model_cards/ma_detector.md).
 
-    ma_count is the integer count of candidates surviving Stage B.
-    ma_overlay marks each confirmed MA location on the image as a red circle.
+    ma_count is the number of kept candidates. It is an *estimated*, experimental
+    detection count, not a verified lesion count: at the configured operating
+    point the detector found ~17% of annotated MAs at ~1 false positive per
+    image on the IDRiD segmentation test split. The count is displayed only; it
+    does not influence the grade or the referral rule.
+    ma_overlay marks each kept candidate with a red circle (RGB image).
 
     All parameters (patch size, disk radius, Gaussian sigma, threshold factors,
     positive class index) are read from the contract — no magic numbers are
@@ -788,7 +702,7 @@ def run_ma_detection(
     Returns:
         dict with keys:
             ma_count   (int)                     — count of detected MAs (>= 0)
-            ma_overlay (np.ndarray, uint8, HWC)  — BGR image with MA locations marked
+            ma_overlay (np.ndarray, uint8, HWC)  — RGB image with estimated MA locations marked
 
     Raises:
         FileNotFoundError:          If metadata.json is missing from model_dir.
@@ -797,7 +711,7 @@ def run_ma_detection(
         ValueError:                 If preprocessed_image has an unexpected shape,
                                     or if candidate_extraction_method is unsupported.
     """
-    model_dir = Path(model_dir)
+    model_dir = project_path(model_dir)
 
     # ---- 1. Load and validate contract ----
     try:
@@ -818,7 +732,6 @@ def run_ma_detection(
         raise ModelArtifactNotFoundError(
             f"model artifact missing — Phase 2 MA detection cannot run: "
             f"FP-reducer ONNX model '{fp_reducer_filename}' not found in '{model_dir}'. "
-            f"Deliver the MATLAB-exported ONNX artifact to complete Phase 2."
         )
 
     if preprocessed_image.ndim != 3:
@@ -855,39 +768,40 @@ def run_ma_detection(
         )
 
     # ---- 4. Step B — CNN FP-reducer on each candidate patch ----
-    patch_size:         int = int(contract.get("patch_size", 32))
+    patch_size: int = int(contract.get("patch_size", 32))
     positive_class_idx: int = int(contract.get("ma_positive_class_index", 1))
+    # Operating point: a candidate is kept when P(MA) >= threshold. The value is
+    # read from metadata.json and corresponds to a documented FROC operating
+    # point (see docs/model_cards/ma_detector.md). There is deliberately no
+    # silent default: an MA contract without a threshold is an error.
+    if "threshold" not in contract:
+        raise ModelContractError(
+            f"MA detector contract at '{model_dir / 'metadata.json'}' has no 'threshold' "
+            "(probability operating point)."
+        )
+    threshold = float(contract["threshold"])
+    output_format: str = str(contract.get("output_format", "softmax")).lower()
+
+    # Build all candidate patches first, then score them with ONE cached session.
+    kept_candidates: list = []
+    patches: list = []
+    for (row, col) in candidates:
+        patch_input = _prepare_patch_input(preprocessed_image, row, col, patch_size, contract)
+        if patch_input is None:   # patch would cross the image border
+            continue
+        kept_candidates.append((row, col))
+        patches.append(patch_input)
 
     true_ma_locations: list = []
-
-    for (row, col) in candidates:
-        patch_input = _prepare_patch_input(
-            preprocessed_image, row, col, patch_size, contract
-        )
-        if patch_input is None:
-            # Candidate too close to image border — skip, do not fabricate
-            continue
-
-        raw_out = _run_onnx_inference(str(fp_reducer_path), patch_input)
-
-        output_format: str = contract.get("output_format", "softmax").lower()
-        if output_format == "softmax":
-            probs = raw_out.flatten()
-        elif output_format in ("sigmoid", "logits"):
-            probs = 1.0 / (1.0 + np.exp(-raw_out.flatten()))
-        else:
-            probs = raw_out.flatten()
-
-        if len(probs) > positive_class_idx:
-            predicted_class = int(np.argmax(probs))
-        else:
-            # Single-output: treat as MA probability
-            predicted_class = 1 if float(probs[0]) >= 0.5 else 0
-
-        if predicted_class == positive_class_idx:
+    for (row, col), patch_input in zip(kept_candidates, patches):
+        raw_out = _run_onnx_inference(str(fp_reducer_path), patch_input).flatten()
+        if output_format in ("sigmoid", "logits"):
+            raw_out = 1.0 / (1.0 + np.exp(-raw_out))
+        # softmax output: [P(not MA), P(MA)]; single-output models: [P(MA)]
+        p_ma = float(raw_out[positive_class_idx]) if raw_out.size > positive_class_idx else float(raw_out[0])
+        if p_ma >= threshold:
             true_ma_locations.append((row, col))
 
-    # ---- 5. Build output ----
     ma_count:   int           = len(true_ma_locations)
     ma_overlay: np.ndarray    = _draw_ma_overlay(preprocessed_image, true_ma_locations)
 

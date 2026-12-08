@@ -23,6 +23,8 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
+
+from pipeline.paths import project_path
 from typing import Any, Dict, List
 
 from pipeline.contract import (
@@ -36,11 +38,11 @@ logger = logging.getLogger(__name__)
 
 # Model directory → (model_type, human-readable phase label)
 _MODEL_REGISTRY: List[tuple] = [
-    ("models/quality",       "classifier",   "Phase 1 — Quality Gate (IQA)"),
+    ("models/quality",       "classifier",   "Phase 1 — Plausibility & Quality Gate (rule-based)"),
     ("models/vessel_seg",    "segmentation", "Phase 2 — Vessel Segmentation"),
     ("models/lesion_seg",    "segmentation", "Phase 2 — Lesion Segmentation (HE/EX/SE)"),
     ("models/ma_detector",   "ma_detector",  "Phase 2 — MA Detector"),
-    ("models/grading",       "classifier",   "Phase 3/4 — DR Grading + Grad-CAM"),
+    ("models/grading",       "classifier",   "Phase 3/4 — DR Grading + CAM"),
 ]
 
 
@@ -64,7 +66,7 @@ def run_startup_check(verbose: bool = True) -> Dict[str, Any]:
     missing_count = 0
 
     for model_dir_str, model_type, label in _MODEL_REGISTRY:
-        model_dir = Path(model_dir_str)
+        model_dir = project_path(model_dir_str)
         item: Dict[str, Any] = {"name": label, "ready": False, "message": ""}
 
         # 1. Check metadata.json
@@ -72,7 +74,7 @@ def run_startup_check(verbose: bool = True) -> Dict[str, Any]:
             contract = load_contract(model_dir, model_type)
         except FileNotFoundError:
             item["message"] = (
-                f"metadata.json not found in '{model_dir}' - ONNX not yet exported from MATLAB."
+                f"metadata.json not found in '{model_dir}'."
             )
             items.append(item)
             missing_count += 1
@@ -99,7 +101,7 @@ def run_startup_check(verbose: bool = True) -> Dict[str, Any]:
         except ModelArtifactNotFoundError as exc:
             item["message"] = (
                 f"metadata.json found but ONNX artifact missing: {exc}. "
-                "Deliver the MATLAB-exported ONNX file."
+                "Restore the file from the repository (see docs/REPRODUCIBILITY.md)."
             )
             missing_count += 1
         except Exception as exc:
@@ -137,6 +139,6 @@ def _print_startup_report(report: Dict[str, Any]) -> None:
         print(
             f"  [WARN] {report['missing_count']} model(s) missing. "
             "Affected phases will show 'unavailable' in the web UI.\n"
-            "         See models/ directories and deliver MATLAB ONNX exports."
+            "         See docs/REPRODUCIBILITY.md for the required model files."
         )
     print(sep + "\n")

@@ -1,5 +1,13 @@
 {
-  "_comment": "NETRA-DR Phase 1 rule-based IQA baseline (blueprint K.2, DEC-01 mandatory baseline). Thresholds are documented heuristic defaults from standard focus/illumination/FOV literature for fundus photography, NOT fitted on a labelled dataset. Refit on EyeQ + DDR-ungradable once those datasets are available (see docs/model_cards/quality.md).",
+  "_comment": "NETRA-DR rule-based fundus plausibility + image-quality gate. All thresholds are heuristic: they were NOT fitted or validated on a labelled image-quality dataset. The plausibility block was added in v1.0 (see docs/model_cards/quality.md for the measurements behind each value).",
+  "plausibility": {
+    "min_red_green_ratio": 1.4,
+    "min_red_blue_ratio": 2.0,
+    "max_laplacian_variance": 500.0,
+    "dark_corner_intensity": 25,
+    "corner_fraction": 0.05,
+    "min_dark_corners": 1
+  },
   "fov": {
     "background_intensity_threshold": 10,
     "reject_min_area_fraction": 0.28,
@@ -11,10 +19,13 @@
   },
   "illumination": {
     "reject_max_dark_clipped_fraction": 0.35,
-    "reject_max_bright_clipped_fraction": 0.20,
+    "reject_max_bright_clipped_fraction": 0.2,
     "borderline_max_dark_clipped_fraction": 0.15,
     "borderline_max_bright_clipped_fraction": 0.08,
-    "ideal_mean_range": [60, 200],
+    "ideal_mean_range": [
+      60,
+      200
+    ],
     "borderline_mean_slack": 40
   }
 }

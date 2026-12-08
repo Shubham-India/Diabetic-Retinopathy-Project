@@ -9,10 +9,11 @@ modules directly.
 Output contract
 ---------------
 {
-    "phase1": {
-        "quality_label": str,
-        "quality_score": float,
-        "preprocessed_image": np.ndarray   # float32 HWC
+    "phase1": {                          # see pipeline/quality.py for all keys
+        "quality_label": str,            # GOOD | BORDERLINE | REJECT
+        "quality_score": float,          # heuristic index, not a probability
+        "criteria": list, "reasons": list, "retake_guidance": list,
+        "preprocessed_image": np.ndarray   # float32 HWC, RGB
     },
     "phase2": {
         "vessel_mask":     np.ndarray | None,
@@ -33,14 +34,18 @@ Output contract
         "confidence":                float,
         "referable_decision":        str,
         "grade_alone_decision":      str,
-        "fitted":                    bool,
-        "fusion_status":             str,
+        "referral_rule":             str,   # "quality_aware_referral_rule"
+        "referral_trigger":          str,   # probability | predicted_grade | both | none
+        "referable_probability":     float,
+        "threshold_applied":         float,
         "reason":                    str
     },
     "phase4": {
         "heatmap_overlay": np.ndarray,
         "heatmap_raw":     np.ndarray,
-        "label":           str           # always "model attention"
+        "label":           str,          # always "model attention"
+        "cam_mode":        str,          # "cam_fc_weighted" (class-specific CAM) or degraded fallback
+        "is_class_specific": bool
     },
     "stopped_at_phase1": bool,
     "error": str | None,                 # populated only if a phase raised an error
@@ -51,20 +56,21 @@ Output contract
         "ma_detection": float,
         "grading": float,
         "calibration": float,
-        "decision_fusion": float,
-        "gradcam": float,
+        "referral_rule": float,
+        "cam": float,
         "total": float,
     }
 }
 
-Rules (per HANDOFF.md)
-----------------------
-- If Phase 1 quality_label is "Reject", set stopped_at_phase1=True and return
+Rules
+-----
+- If Phase 1 quality_label is "REJECT", set stopped_at_phase1=True and return
   the partial dict with None for phases 2-4 keys.  This is not an error.
 - Each phase call is wrapped so that a failure produces a clear, phase-labelled
   error in the returned "error" key rather than an unhandled exception propagating
   to the caller.  The caller is free to surface the error string to the user.
 - Never fabricate any result for a phase whose model artifact is missing.
+- Colour-space contract: every image array in this dict is RGB channel order.
 """
 
 from __future__ import annotations
@@ -84,8 +90,8 @@ from pipeline.structure import (
     run_ma_detection,
 )
 from pipeline.grading import run_grading, apply_calibration
-from pipeline.decision import run_decision_fusion
-from pipeline.explain import run_gradcam
+from pipeline.decision import apply_referral_rule
+from pipeline.explain import run_cam
 
 logger = logging.getLogger(__name__)
 
@@ -118,8 +124,10 @@ def _empty_phase3() -> Dict[str, Any]:
         "confidence": None,
         "referable_decision": None,
         "grade_alone_decision": None,
-        "fitted": None,
-        "fusion_status": None,
+        "referral_rule": None,
+        "referral_trigger": None,
+        "referable_probability": None,
+        "threshold_applied": None,
         "reason": None,
         "model_name": None,
         "model_version": None,
@@ -133,6 +141,8 @@ def _empty_phase4() -> Dict[str, Any]:
         "heatmap_overlay": None,
         "heatmap_raw": None,
         "label": "model attention",
+        "cam_mode": None,
+        "is_class_specific": None,
     }
 
 
@@ -150,7 +160,6 @@ def run_full_pipeline(
     preprocessing_config: Union[str, Path] = "configs/preprocessing.json",
     calibration_config: Union[str, Path] = "configs/calibration.json",
     decision_config: Union[str, Path] = "configs/decision_rule.json",
-    decision_model_dir: Union[str, Path] = "models/decision_fusion",
 ) -> Dict[str, Any]:
     """
     Run all four NETRA-DR pipeline phases in sequence and return a single
@@ -161,9 +170,9 @@ def run_full_pipeline(
     Phase 2 — Retinal Structure Analysis
         Vessel segmentation, HE/EX/SE lesion segmentation, MA detection.
     Phase 3 — DR Grading & Referral Decision
-        ICDR grading, temperature calibration, quality-aware decision fusion.
+        ICDR grading, temperature calibration, quality-aware referral rule.
     Phase 4 — Explainability
-        Grad-CAM model-attention heatmap overlay.
+        Class activation map (CAM) "model attention" overlay.
 
     Args:
         image_path:          Path to the raw fundus image (jpg/png).
@@ -175,7 +184,6 @@ def run_full_pipeline(
         preprocessing_config: Path to configs/preprocessing.json.
         calibration_config:  Path to configs/calibration.json.
         decision_config:     Path to configs/decision_rule.json.
-        decision_model_dir:  Directory for the decision fusion model (optional).
 
     Returns:
         Structured dict with keys:
@@ -333,16 +341,15 @@ def run_full_pipeline(
         timings["calibration"] = time.perf_counter() - _t0
 
         _t0 = time.perf_counter()
-        decision_out = run_decision_fusion(
+        decision_out = apply_referral_rule(
             calibrated_probabilities=cal_out["calibrated_probabilities"],
+            quality_label=quality_label,
             ma_count=phase2.get("ma_count", 0),
             he_presence=phase2.get("he_presence", False),
             ex_area=phase2.get("ex_area", 0.0),
-            quality_label=quality_label,
             config_path=decision_config,
-            model_dir=decision_model_dir,
         )
-        timings["decision_fusion"] = time.perf_counter() - _t0
+        timings["referral_rule"] = time.perf_counter() - _t0
 
         phase3 = {
             "severity_class": severity_class,
@@ -351,8 +358,10 @@ def run_full_pipeline(
             "confidence": cal_out["confidence"],
             "referable_decision": decision_out["referable_decision"],
             "grade_alone_decision": decision_out["grade_alone_decision"],
-            "fitted": decision_out["fitted"],
-            "fusion_status": decision_out["fusion_status"],
+            "referral_rule": decision_out["rule_name"],
+            "referral_trigger": decision_out["trigger"],
+            "referable_probability": decision_out["referable_probability"],
+            "threshold_applied": decision_out["threshold_applied"],
             "reason": decision_out["reason"],
             "model_name": grading_out.get("model_name"),
             "model_version": grading_out.get("model_version"),
@@ -369,7 +378,7 @@ def run_full_pipeline(
     result["phase3"] = phase3
 
     # -----------------------------------------------------------------------
-    # PHASE 4 — Explainability (Grad-CAM)
+    # PHASE 4 — Explainability (class activation map, CAM)
     # -----------------------------------------------------------------------
     phase4 = _empty_phase4()
     sc = phase3.get("severity_class")
@@ -377,17 +386,19 @@ def run_full_pipeline(
     if sc is not None:
         try:
             _t0 = time.perf_counter()
-            gradcam_out = run_gradcam(
+            cam_out = run_cam(
                 preprocessed_image=preprocessed_image,
                 severity_class=int(sc),
                 model_dir=grading_model_dir,
             )
-            timings["gradcam"] = time.perf_counter() - _t0
+            timings["cam"] = time.perf_counter() - _t0
             phase4 = {
-                "heatmap_overlay": gradcam_out["heatmap_overlay"],
-                "heatmap_raw": gradcam_out["heatmap_raw"],
-                # Mandatory: always "model attention" — never "evidence" or "proof"
-                "label": gradcam_out["label"],
+                "heatmap_overlay": cam_out["heatmap_overlay"],
+                "heatmap_raw": cam_out["heatmap_raw"],
+                # Always labelled "model attention" — never "evidence" or "proof"
+                "label": cam_out["label"],
+                "cam_mode": cam_out.get("cam_mode"),
+                "is_class_specific": cam_out.get("is_class_specific"),
             }
         except Exception as exc:
             msg = f"Phase 4 explainability error: {type(exc).__name__}: {exc}"

@@ -83,5 +83,17 @@
   "patch_size": 32,
   "ma_positive_class_index": 1,
   "output_format": "softmax",
-  "threshold": 0.5
+  "threshold": 0.9918021559715271,
+  "operating_point": {
+    "threshold": 0.9918021559715271,
+    "name": "1 false positive per image (FROC)",
+    "source": "eval_metrics.froc.sens_at_1_fp_per_image (IDRiD segmentation test split, 27 images); re-measured with the ONNX model by training/evaluate_ma_froc.py: sensitivity 0.167 at 1.00 FP/image",
+    "selection_rationale": "MA output is displayed but not used by the referral rule. Of the recorded FROC points, 1 FP/image is the largest false-positive budget at which estimated true detections outnumber false ones by a wide margin on the evaluation split (~5.4 true lesion hits vs 1.0 false positive per image; at 8 FP/image ~10.7 vs 8.0; at the previous 0.5 threshold ~14.7 vs 34.6). The point was chosen from data-level FROC statistics, not from demo images.",
+    "caveat": "The FROC thresholds were derived on the same 27 images they are reported on (no separate lesion-level validation split exists), so this operating point is selected on its evaluation data. FP/image on other images (different cameras, resolutions, disease prevalence) can differ substantially.",
+    "previous_threshold": 0.5,
+    "previous_threshold_measured": {
+      "sensitivity": 0.458,
+      "fp_per_image": 34.59
+    }
+  }
 }

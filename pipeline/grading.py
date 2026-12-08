@@ -26,6 +26,8 @@ from typing import Any, Dict, List, Optional, Union
 
 import numpy as np
 
+from pipeline.onnx_session import get_session
+from pipeline.paths import project_path
 from pipeline.contract import (
     ModelArtifactNotFoundError,
     ModelContractError,
@@ -52,15 +54,7 @@ def _run_onnx_inference(model_path: str, input_array: np.ndarray) -> np.ndarray:
     Raises:
         RuntimeError: If onnxruntime is not installed or inference fails.
     """
-    try:
-        import onnxruntime as ort
-    except ImportError as exc:
-        raise RuntimeError(
-            "onnxruntime is not installed. Add it to requirements.txt and run "
-            "`pip install onnxruntime`."
-        ) from exc
-
-    session = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
+    session = get_session(model_path)
     input_name = session.get_inputs()[0].name
     outputs = session.run(None, {input_name: input_array})
     raw = np.array(outputs[0], dtype=np.float32).flatten()
@@ -189,7 +183,7 @@ def run_grading(
         ModelArtifactNotFoundError: If the ONNX model artifact cannot be found.
         ValueError:                 If preprocessed_image or contract format is invalid.
     """
-    model_dir = Path(model_dir)
+    model_dir = project_path(model_dir)
 
     # ---- 1. Load and validate contract (classifier schema) ----
     try:
@@ -208,7 +202,6 @@ def run_grading(
         raise ModelArtifactNotFoundError(
             f"model artifact missing — Phase 3 cannot run: "
             f"ONNX model file '{contract.get('model_file')}' not found in '{model_dir}'. "
-            f"Deliver the MATLAB-exported ONNX artifact to complete Phase 3. "
             f"(Original error: {exc})"
         ) from exc
 
@@ -299,7 +292,7 @@ def apply_calibration(
 
     # 2. Determine temperature and fitted status
     if temperature is None:
-        cfg_file = Path(config_path)
+        cfg_file = project_path(config_path)
         if cfg_file.is_file():
             with open(cfg_file, "r", encoding="utf-8") as f:
                 cfg = json.load(f)
@@ -310,7 +303,7 @@ def apply_calibration(
             is_fitted = False
     else:
         temp_val = float(temperature)
-        cfg_file = Path(config_path)
+        cfg_file = project_path(config_path)
         if cfg_file.is_file():
             try:
                 with open(cfg_file, "r", encoding="utf-8") as f:

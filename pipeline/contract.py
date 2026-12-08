@@ -9,9 +9,10 @@ or thresholds in downstream inference code.
 from pathlib import Path
 from typing import Any, Dict, Set, Union
 import json
-import os
 
-# Mandatory fields across all model types (from docs/HANDOFF.md)
+from pipeline.paths import project_path
+
+# Mandatory fields across all model types (see docs/ARCHITECTURE.md, "Model contracts")
 CORE_MANDATORY_FIELDS: Set[str] = {
     "model_name",
     "model_version",
@@ -86,7 +87,7 @@ def load_contract(model_dir: Union[str, Path], model_type: str) -> Dict[str, Any
         ModelContractError: If JSON is invalid, model_type is unsupported,
                             or required fields are missing.
     """
-    dir_path = Path(model_dir)
+    dir_path = project_path(model_dir)
     metadata_path = dir_path / "metadata.json"
 
     if not metadata_path.is_file():
@@ -141,7 +142,7 @@ def resolve_model_path(model_dir: Union[str, Path], contract: Dict[str, Any]) ->
         )
 
     model_file = contract["model_file"]
-    dir_path = Path(model_dir)
+    dir_path = project_path(model_dir)
 
     target_path = Path(model_file) if Path(model_file).is_absolute() else dir_path / model_file
 

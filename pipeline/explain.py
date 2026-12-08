@@ -1,8 +1,16 @@
 """
-pipeline/explain.py — NETRA-DR Phase 4: Grad-CAM Explainability
+pipeline/explain.py — NETRA-DR Phase 4: Class Activation Mapping (CAM)
 
-Generates Class Activation Maps (Grad-CAM) from the diabetic retinopathy grading model
-for the predicted severity class, producing a visual heatmap overlay on the fundus image.
+Generates class activation maps (CAM, Zhou et al. 2016) from the diabetic retinopathy
+grading model for the predicted severity class, and overlays them on the fundus image.
+
+This is NOT gradient-based Grad-CAM. The grading head is global-average-pooling followed
+by one fully-connected layer, so CAM is computed exactly from the last feature maps and
+the FC weights, with no backward pass. The weight file keeps its historical name
+`gradcam_fc_weights.npy` (and the metadata keys `gradcam_target_layer` /
+`gradcam_fc_weights_file`) for compatibility with the trained artifacts. CAM shows where
+the model's evidence for a class is concentrated; its agreement with real lesion
+locations has not been evaluated.
 
 CRITICAL ARCHITECTURE RULES & CLINICAL LABELS:
 1. Model Attention Labeling: This output MUST be labeled "model attention" everywhere it
@@ -24,6 +32,8 @@ import cv2
 import numpy as np
 from PIL import Image
 
+from pipeline.onnx_session import get_session
+from pipeline.paths import project_path
 from pipeline.contract import (
     ModelArtifactNotFoundError,
     ModelContractError,
@@ -106,7 +116,7 @@ def generate_heatmap_overlay(
     return overlay
 
 
-def _compute_gradcam_from_onnx(
+def _compute_cam_from_onnx(
     model_path: str,
     input_tensor: np.ndarray,
     target_class: int,
@@ -128,11 +138,11 @@ def _compute_gradcam_from_onnx(
     as `gradcam_fc_weights.npy`, referenced by contract['gradcam_fc_weights_file']).
 
     If either the feature-map output or the FC-weight file is missing (e.g. a model
-    exported without Grad-CAM support), this function does NOT fabricate a heatmap.
+    exported without CAM support), this function does NOT fabricate a heatmap.
     It falls back to an unweighted mean of the last conv layer's channels — a real,
     measured signal (coarse "where the network looked overall"), but explicitly NOT
     class-discriminative — and reports that degradation in the returned mode string
-    so callers/UI can disclose it rather than presenting it as normal Grad-CAM.
+    so callers/UI can disclose it rather than presenting it as class-specific CAM.
 
     Returns:
         (2D float32 activation map (h, w), mode) where mode is one of
@@ -145,12 +155,7 @@ def _compute_gradcam_from_onnx(
                       can be computed — the caller must surface this as unavailable,
                       never as a heatmap).
     """
-    try:
-        import onnxruntime as ort
-    except ImportError as exc:
-        raise RuntimeError("onnxruntime is required for Grad-CAM execution.") from exc
-
-    session = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
+    session = get_session(model_path)
     output_names = [out.name for out in session.get_outputs()]
     input_name = session.get_inputs()[0].name
 
@@ -169,7 +174,7 @@ def _compute_gradcam_from_onnx(
 
     fc_weights_file = (contract or {}).get("gradcam_fc_weights_file")
     if fc_weights_file and model_dir is not None:
-        weights_path = Path(model_dir) / fc_weights_file
+        weights_path = project_path(model_dir) / fc_weights_file
         if weights_path.is_file():
             fc_weights = np.load(weights_path)  # (num_classes, C)
             if target_class < fc_weights.shape[0] and fc_weights.shape[1] == feature_maps.shape[0]:
@@ -189,7 +194,7 @@ def _compute_gradcam_from_onnx(
     return cam.astype(np.float32), "unweighted_channel_mean"
 
 
-def run_gradcam(
+def run_cam(
     preprocessed_image: Union[np.ndarray, str, Path],
     severity_class: int,
     model_dir: Union[str, Path] = "models/grading",
@@ -197,7 +202,7 @@ def run_gradcam(
     alpha: float = 0.5,
 ) -> Dict[str, Any]:
     """
-    Execute Phase 4 Grad-CAM explainability on the frozen grading model.
+    Execute Phase 4 class activation mapping (CAM) on the frozen grading model.
 
     Produces a model attention heatmap overlay highlighting regions that influenced
     the CNN grading model's prediction for the designated severity class.
@@ -271,9 +276,9 @@ def run_gradcam(
     img_float = (img_float - mean) / std
     input_tensor = np.transpose(img_float, (2, 0, 1))[np.newaxis, ...].astype(np.float32)
 
-    # 4. Compute Grad-CAM activation map
+    # 4. Compute the class activation map
     target_layer = contract.get("gradcam_target_layer", None)
-    cam_raw, cam_mode = _compute_gradcam_from_onnx(
+    cam_raw, cam_mode = _compute_cam_from_onnx(
         model_path, input_tensor, target_class, target_layer,
         contract=contract, model_dir=model_dir,
     )

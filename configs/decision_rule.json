@@ -1,23 +1,15 @@
 {
-  "fusion_model_fitted": false,
-  "method": "grade_alone_fallback",
-  "description": "Decision fusion rule combining calibrated grade probabilities and quality tier with evidence logging. The logistic regression fusion model is not yet trained offline (fallback mode active).",
+  "rule": "quality_aware_referral_rule",
+  "description": "REFER if calibrated P(grade>=2) >= the quality-tier threshold, or if the predicted ICDR grade is >= 2. Lesion measurements (MA/HE/EX) are logged but not used. No learned decision model exists. Thresholds are design choices, not fitted on data.",
   "referable_grades": [2, 3, 4],
   "thresholds": {
     "good_quality": {
       "referable_prob_threshold": 0.50,
-      "description": "Standard decision threshold on sum of calibrated P(Grade >= 2) for Good quality images"
+      "description": "Threshold on calibrated P(grade>=2) for GOOD-quality images"
     },
     "borderline_quality": {
       "referable_prob_threshold": 0.35,
-      "description": "Stricter (higher sensitivity / lower threshold) cutoff for Borderline quality images"
+      "description": "Lower threshold for BORDERLINE-quality images (refers more readily)"
     }
-  },
-  "fusion_features": [
-    "calibrated_prob_grade_ge_2",
-    "ma_count",
-    "he_presence",
-    "ex_area",
-    "is_borderline_quality"
-  ]
+  }
 }

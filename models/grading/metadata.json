@@ -122,7 +122,7 @@
     "n_train_images": 3741,
     "n_val_images": 334,
     "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
-    "note": "Internal validation split only (APTOS+IDRiD-train held-out, image-level, cross-dataset near-duplicate-checked). NOT an external/sealed test result \u2014 do not report as the PS sensitivity/specificity claim. Sealed evaluation (Messidor-2 / IDRiD grading-test, 103 images) has not been run; that split is reserved until the full system is frozen."
+    "note": "Internal validation split only (334 images, image-level). Optimistic: the same split was used for checkpoint selection, calibration fitting and these metrics. IDRiD grading-test results (103 and 102 images) are in docs/EVALUATION.md and docs/evaluation/. Messidor-2 has not been evaluated."
   },
   "class_labels": [
     "0",
