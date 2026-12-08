@@ -3,8 +3,13 @@
 Baseline: branch `shubham`, commit `e107d01` (pre-v1.0). This file is the single
 implementation record for v1.0; evaluation detail is in docs/EVALUATION.md.
 No model was retrained; all ONNX, `.npy` and `.pt` files are byte-identical to the
-baseline (docs/REPRODUCIBILITY.md §4). No Git history was rewritten and nothing was
-pushed or published.
+baseline (docs/REPRODUCIBILITY.md §4). No Git history was rewritten.
+
+Repository status: the v1.0 changes are committed on branch `shubham` as nine
+Conventional Commits (`6956792` … `abaa452`) on top of `e107d01`, and pushed to
+`origin/shubham`. A follow-up commit aligning this documentation with the verification
+records exists locally and has not been pushed. Nothing has been merged into `main` or
+published as a release.
 
 ## Behaviour changes a user will notice
 

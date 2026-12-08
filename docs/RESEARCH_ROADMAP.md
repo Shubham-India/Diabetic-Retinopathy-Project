@@ -29,7 +29,10 @@ planning documents.
 5. **Score the CAM against lesion masks** (e.g. pointing game / overlap with IDRiD
    lesion annotations) before making any statement about what it highlights *(original
    plan)*.
-6. **Verify on Windows** with the v1.0 code and record the results next to the Linux run.
+6. ~~**Verify on Windows** with the v1.0 code and record the results next to the Linux run.~~
+   **Done.** Windows 11 (Python 3.13.5): clean install, launchers, smoke test (6/6) and
+   187 tests pass; the IDRiD test-split run is bit-identical to Linux (docs/RELEASE_RECORD_v1.0.md,
+   `docs/evaluation/v1_pipeline_run_windows_*.json`, docs/EVALUATION.md §3.5).
 
 ## B. Models
 

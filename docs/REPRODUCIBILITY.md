@@ -22,7 +22,13 @@
 
 ## 2. Environment
 
-* Python 3.10–3.13 accepted by the launchers; only 3.13 verified.
+* Python: **3.13 is recommended for new installations.**
+
+  | Python | Status | Evidence |
+  |---|---|---|
+  | 3.13 | **Verified**: 3.13.5 (Windows 11), 3.13.18 (Linux x86-64) | §1 above; docs/RELEASE_RECORD_v1.0.md |
+  | 3.10–3.12 | Accepted by `run_demo.sh` / `run_demo.bat`; **not verified** | launcher version check only |
+  | 3.14 and later, ≤ 3.9 | **Not supported**: the launchers stop with an error (3.14 rejection verified on Windows) | §1 above |
 * Runtime (`requirements.txt`, pinned): numpy 2.5.5, opencv-python-headless 5.1.0.95,
   Pillow 13.0.0, onnxruntime 1.32.0, Flask 3.1.3, Werkzeug 3.1.9, Jinja2 3.1.6.
 * Tests (`requirements-dev.txt`): + pytest 9.2.0.

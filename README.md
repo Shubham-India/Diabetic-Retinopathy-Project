@@ -35,7 +35,9 @@ headless Chrome on Linux).
 
 ## 3. Quick start
 
-Requires Python 3.10–3.13 (verified on 3.13: Windows 11 and Linux). Internet is needed
+Python 3.13 is recommended for new installations. The launchers accept Python
+3.10–3.13, but only 3.13 has been verified (3.13.5 on Windows 11, 3.13.18 on Linux;
+see [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md) §2). Internet is needed
 only for the first dependency install; inference then runs offline on the CPU.
 
 ```bat
@@ -59,7 +61,7 @@ python -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 ```
 
 On Windows use `.venv\Scripts\python` instead of `.venv/bin/python`. If your default
-Python is not 3.10–3.13, run `set PYTHON=py -3.13` before `run_demo.bat`.
+Python is not 3.13, run `set PYTHON=py -3.13` before `run_demo.bat`.
 
 The app works from any working directory.
 
@@ -94,20 +96,32 @@ referral output. Lesion measurements are shown but do not affect the rule.
 
 ## 6. Results (summary)
 
-IDRiD grading test split (Porwal et al. 2018), images passing the quality gate. Full
-tables, confidence intervals and caveats: [`docs/EVALUATION.md`](docs/EVALUATION.md).
+### 6.1 v1.0 pipeline (primary results)
+
+Released v1.0 pipeline on the IDRiD grading test split (103 images; Porwal et al. 2018),
+images passing the quality gate. The outputs are bit-identical on Windows 11 and
+Linux (`docs/evaluation/v1_pipeline_run_{windows,linux}_metrics.json`). Full tables,
+95% confidence intervals and caveats: [`docs/EVALUATION.md`](docs/EVALUATION.md) §3.
 
 | | All 103 (99 gradable) | Excluding duplicate IDRiD_064 (98 gradable) |
 |---|---|---|
-| QWK (5-class) | 0.713 | 0.714 |
+| QWK (5-class) | 0.714 | 0.716 |
 | ROC-AUC, P(grade ≥ 2) | 0.912 | 0.914 |
-| Grade-alone sensitivity / specificity | 0.871 / 0.784 | 0.869 / 0.784 |
+| Grade-alone sensitivity / specificity | 0.871 / 0.757 | 0.869 / 0.757 |
 | Quality-aware rule sensitivity / specificity | 0.919 / 0.622 | 0.918 / 0.622 |
 
-Original (pre-v1.0) Windows run, re-analysed. The v1.0 code gives bit-identical outputs
-on Windows 11 and Linux; it matches the original run except grade-alone specificity
-0.757, because one image sits exactly at the 0.50 boundary (docs/EVALUATION.md §3.5).
-Specificity is estimated from only 37 non-referable images (95% CI ≈ 0.63–0.89).
+The IDRiD test split is not a fully independent external test set: one test image
+duplicates a training image (see below). Specificity is estimated from only 37
+non-referable images (grade-alone 95% CI ≈ 0.60–0.87).
+
+### 6.2 Historical (pre-v1.0) results
+
+The original Windows run with the pre-v1.0 code, re-analysed with
+`training/evaluate_idrid_test.py` (`docs/evaluation/original_run_reanalysed_metrics.json`),
+gave QWK 0.713 / 0.714 and grade-alone specificity 0.784 (95% CI ≈ 0.63–0.89). All
+other figures match the v1.0 run. The specificity differs by one image that sits
+exactly at the 0.50 decision boundary (docs/EVALUATION.md §3.5). These figures are
+kept for traceability. They are not the current results.
 
 **Important:** one test image (IDRiD_064) is a byte-identical copy of a training image
 with a different label, and an earlier claim that ~92% of test images were
