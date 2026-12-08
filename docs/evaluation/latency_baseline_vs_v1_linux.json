@@ -1,0 +1,107 @@
+{
+ "machine": "Linux container, 4 vCPU, Python 3.13, onnxruntime CPU (same machine, same images, sequential runs)",
+ "images": [
+  "IDRiD test IDRiD_090.jpg",
+  "IDRiD test IDRiD_008.jpg",
+  "IDRiD test IDRiD_003.jpg",
+  "IDRiD test IDRiD_010.jpg",
+  "IDRiD test IDRiD_020.jpg"
+ ],
+ "method": "scripts/benchmark_latency.py; 4 rounds per image; round 1 cold, rounds 2-4 warm. Run twice per checkout; second run reported (first run agreed within ~5%).",
+ "baseline_e107d01": {
+  "first_image_cold_s": 2.284,
+  "round1_per_image_s": [
+   2.284,
+   2.586,
+   3.054,
+   2.315,
+   2.407
+  ],
+  "warm_median_s": 2.663,
+  "warm_mean_s": 2.636,
+  "warm_n": 15,
+  "warm_stage_median_s": {
+   "quality_gate": 0.561,
+   "vessel_segmentation": 0.336,
+   "lesion_segmentation": 0.341,
+   "ma_detection": 0.893,
+   "grading": 0.203,
+   "calibration": 0.0,
+   "decision_fusion": 0.0,
+   "gradcam": 0.21,
+   "total": 2.663
+  }
+ },
+ "v1_0": {
+  "first_image_cold_s": 1.932,
+  "round1_per_image_s": [
+   1.932,
+   1.749,
+   1.355,
+   1.299,
+   1.239
+  ],
+  "warm_median_s": 1.243,
+  "warm_mean_s": 1.234,
+  "warm_n": 15,
+  "warm_stage_median_s": {
+   "quality_gate": 0.521,
+   "vessel_segmentation": 0.271,
+   "lesion_segmentation": 0.281,
+   "ma_detection": 0.065,
+   "grading": 0.06,
+   "calibration": 0.0,
+   "referral_rule": 0.0,
+   "cam": 0.027,
+   "total": 1.242
+  }
+ },
+ "output_equivalence": {
+  "IDRiD_090.jpg": {
+   "vessel_mask_identical": true,
+   "lesion_masks_identical": true,
+   "calibrated_probabilities_identical": true,
+   "quality_label_identical": true,
+   "v1_vessel_overlay_equals_baseline_overlay_with_channels_swapped": true,
+   "ma_count_baseline_threshold_0.5": 15,
+   "ma_count_v1_threshold_0.9918": 0
+  },
+  "IDRiD_008.jpg": {
+   "vessel_mask_identical": true,
+   "lesion_masks_identical": true,
+   "calibrated_probabilities_identical": true,
+   "quality_label_identical": true,
+   "v1_vessel_overlay_equals_baseline_overlay_with_channels_swapped": true,
+   "ma_count_baseline_threshold_0.5": 42,
+   "ma_count_v1_threshold_0.9918": 1
+  },
+  "IDRiD_003.jpg": {
+   "vessel_mask_identical": true,
+   "lesion_masks_identical": true,
+   "calibrated_probabilities_identical": true,
+   "quality_label_identical": true,
+   "v1_vessel_overlay_equals_baseline_overlay_with_channels_swapped": true,
+   "ma_count_baseline_threshold_0.5": 109,
+   "ma_count_v1_threshold_0.9918": 0
+  },
+  "IDRiD_010.jpg": {
+   "vessel_mask_identical": true,
+   "lesion_masks_identical": true,
+   "calibrated_probabilities_identical": true,
+   "quality_label_identical": true,
+   "v1_vessel_overlay_equals_baseline_overlay_with_channels_swapped": true,
+   "ma_count_baseline_threshold_0.5": 10,
+   "ma_count_v1_threshold_0.9918": 0
+  },
+  "IDRiD_020.jpg": {
+   "vessel_mask_identical": true,
+   "lesion_masks_identical": true,
+   "calibrated_probabilities_identical": true,
+   "quality_label_identical": true,
+   "v1_vessel_overlay_equals_baseline_overlay_with_channels_swapped": true,
+   "ma_count_baseline_threshold_0.5": 53,
+   "ma_count_v1_threshold_0.9918": 5
+  }
+ },
+ "caveat": "Windows latency not measured. Absolute times depend on the CPU; the ratio is the meaningful figure."
+}

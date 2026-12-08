@@ -1,0 +1,2781 @@
+{
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+  "onnxruntime": "1.32.0",
+  "numpy": "2.5.5",
+  "wall_time_s": 55.1
+ },
+ "records": [
+  {
+   "image_id": "IDRiD_001",
+   "true_grade": 4,
+   "quality_label": "REJECT",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 14.2 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    1.1026962965843268e-05,
+    1.7536811469653912e-07,
+    0.0005995662650093436,
+    0.7045888900756836,
+    0.2948002517223358
+   ],
+   "calibrated_probabilities": [
+    0.010467015206813812,
+    0.0023850612342357635,
+    0.04361158609390259,
+    0.5445849895477295,
+    0.39895138144493103
+   ],
+   "referable_probability": 0.9871479570865631
+  },
+  {
+   "image_id": "IDRiD_002",
+   "true_grade": 4,
+   "quality_label": "REJECT",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 24.4 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.9579609036445618,
+    0.016966437920928,
+    0.007271321956068277,
+    0.0001537062053103,
+    0.01764758862555027
+   ],
+   "calibrated_probabilities": [
+    0.5896084308624268,
+    0.13961631059646606,
+    0.1031610369682312,
+    0.026021316647529602,
+    0.141592875123024
+   ],
+   "referable_probability": 0.2707752287387848
+  },
+  {
+   "image_id": "IDRiD_003",
+   "true_grade": 4,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 29.9 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.566861629486084,
+    0.01278454065322876,
+    0.06728310883045197,
+    0.0034694985952228308,
+    0.34960120916366577
+   ],
+   "calibrated_probabilities": [
+    0.3664674758911133,
+    0.09460093826055527,
+    0.17118839919567108,
+    0.059374935925006866,
+    0.3083682656288147
+   ],
+   "referable_probability": 0.5389316007494926,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "probability"
+  },
+  {
+   "image_id": "IDRiD_004",
+   "true_grade": 4,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 69.7 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 4,
+   "raw_probabilities": [
+    0.03863263502717018,
+    0.000807418255135417,
+    0.027229100465774536,
+    0.1651357114315033,
+    0.7681951522827148
+   ],
+   "calibrated_probabilities": [
+    0.14874562621116638,
+    0.037367645651102066,
+    0.13127641379833221,
+    0.24989689886569977,
+    0.43271341919898987
+   ],
+   "referable_probability": 0.8138867318630219,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_005",
+   "true_grade": 4,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 52.5 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 4,
+   "raw_probabilities": [
+    0.008382498286664486,
+    0.0007379569578915834,
+    0.00043749494943767786,
+    0.002052193507552147,
+    0.9883898496627808
+   ],
+   "calibrated_probabilities": [
+    0.12712056934833527,
+    0.053371306508779526,
+    0.044280823320150375,
+    0.07690350711345673,
+    0.6983237862586975
+   ],
+   "referable_probability": 0.8195081166923046,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_006",
+   "true_grade": 3,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 38.8 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    0.022161973640322685,
+    0.0001423087524017319,
+    0.04359694942831993,
+    0.897566020488739,
+    0.03653276711702347
+   ],
+   "calibrated_probabilities": [
+    0.1354256570339203,
+    0.02232077345252037,
+    0.17244338989257812,
+    0.5079174041748047,
+    0.16189277172088623
+   ],
+   "referable_probability": 0.842253565788269,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_007",
+   "true_grade": 3,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 41.4 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    1.5532465113210492e-05,
+    1.0448584362166002e-06,
+    0.011623382568359375,
+    0.9880784153938293,
+    0.0002816123596858233
+   ],
+   "calibrated_probabilities": [
+    0.014976662583649158,
+    0.005711869802325964,
+    0.15917561948299408,
+    0.7779809832572937,
+    0.042154859751462936
+   ],
+   "referable_probability": 0.9793114624917507,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_008",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 52.6 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 4,
+   "raw_probabilities": [
+    5.825826974614756e-06,
+    0.31032878160476685,
+    0.03701208531856537,
+    0.022938622161746025,
+    0.6297146677970886
+   ],
+   "calibrated_probabilities": [
+    0.006469348911195993,
+    0.3154159188270569,
+    0.1475943922996521,
+    0.12441251426935196,
+    0.4061078429222107
+   ],
+   "referable_probability": 0.6781147494912148,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_009",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 31.8 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 2,
+   "raw_probabilities": [
+    1.5465151591342874e-05,
+    0.0005680206813849509,
+    0.5940850973129272,
+    0.3878234922885895,
+    0.01750789023935795
+   ],
+   "calibrated_probabilities": [
+    0.010247955098748207,
+    0.037116698920726776,
+    0.4445869028568268,
+    0.38177600502967834,
+    0.12627242505550385
+   ],
+   "referable_probability": 0.952635332942009,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_010",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 52.5 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    0.00036763973184861243,
+    6.312935511232354e-06,
+    0.04030563682317734,
+    0.9591801762580872,
+    0.00014016477507539093
+   ],
+   "calibrated_probabilities": [
+    0.041845083236694336,
+    0.009799840860068798,
+    0.22397297620773315,
+    0.6947283744812012,
+    0.029653698205947876
+   ],
+   "referable_probability": 0.9483550488948822,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_011",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 40.9 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    2.1542036847677082e-05,
+    0.00013587203284259886,
+    0.31848618388175964,
+    0.6813180446624756,
+    3.830941204796545e-05
+   ],
+   "calibrated_probabilities": [
+    0.013248734176158905,
+    0.02557600475847721,
+    0.40868625044822693,
+    0.5362160205841064,
+    0.01627296954393387
+   ],
+   "referable_probability": 0.9611752405762672,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_012",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 64.5 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 1,
+   "raw_probabilities": [
+    0.19432388246059418,
+    0.768762469291687,
+    0.03251435235142708,
+    0.003959330264478922,
+    0.0004398581513669342
+   ],
+   "calibrated_probabilities": [
+    0.28370311856269836,
+    0.4636319577693939,
+    0.14981666207313538,
+    0.07062681764364243,
+    0.032221440225839615
+   ],
+   "referable_probability": 0.2526649199426174,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_013",
+   "true_grade": 3,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 64.8 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    4.796440293830528e-07,
+    8.937618076743092e-06,
+    0.018492840230464935,
+    0.9344315528869629,
+    0.04706612974405289
+   ],
+   "calibrated_probabilities": [
+    0.00351811689324677,
+    0.009999765083193779,
+    0.15282613039016724,
+    0.6203061938285828,
+    0.21334977447986603
+   ],
+   "referable_probability": 0.986482098698616,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_014",
+   "true_grade": 3,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 66.3 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    2.2967600443735137e-07,
+    2.7411954306444386e-06,
+    0.45436757802963257,
+    0.545565664768219,
+    6.382725405273959e-05
+   ],
+   "calibrated_probabilities": [
+    0.002649519592523575,
+    0.006423138082027435,
+    0.46972399950027466,
+    0.501434326171875,
+    0.01976902224123478
+   ],
+   "referable_probability": 0.9909273479133844,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_015",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 45.8 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    2.7593670893111266e-05,
+    7.329237632802688e-06,
+    0.37903913855552673,
+    0.6205014586448669,
+    0.00042454071808606386
+   ],
+   "calibrated_probabilities": [
+    0.014253893867135048,
+    0.008877859450876713,
+    0.42829781770706177,
+    0.5107347369194031,
+    0.03783566132187843
+   ],
+   "referable_probability": 0.9768682159483433,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_016",
+   "true_grade": 3,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 32.0 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 4,
+   "raw_probabilities": [
+    1.9165042886015726e-07,
+    1.883670677216287e-07,
+    0.013343114405870438,
+    0.19222064316272736,
+    0.7944358587265015
+   ],
+   "calibrated_probabilities": [
+    0.002349449787288904,
+    0.0023349944967776537,
+    0.12604302167892456,
+    0.3268015384674072,
+    0.5424709916114807
+   ],
+   "referable_probability": 0.9953155517578125,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_017",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 37.3 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 4,
+   "raw_probabilities": [
+    0.03638209402561188,
+    0.023968998342752457,
+    0.31937071681022644,
+    0.010957447811961174,
+    0.6093207001686096
+   ],
+   "calibrated_probabilities": [
+    0.13474562764167786,
+    0.1160878837108612,
+    0.2927156090736389,
+    0.08777676522731781,
+    0.368674099445343
+   ],
+   "referable_probability": 0.7491664737462997,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_018",
+   "true_grade": 3,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 77.3 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    6.5681167171760535e-09,
+    1.4771084977382998e-07,
+    9.424622112419456e-05,
+    0.9892955422401428,
+    0.010610069148242474
+   ],
+   "calibrated_probabilities": [
+    0.0009685025434009731,
+    0.0029440673533827066,
+    0.029558368027210236,
+    0.8068151473999023,
+    0.15971389412879944
+   ],
+   "referable_probability": 0.996087409555912,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_019",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 77.5 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 2,
+   "raw_probabilities": [
+    0.0006179666961543262,
+    0.03278062492609024,
+    0.6223234534263611,
+    0.34172001481056213,
+    0.002558025997132063
+   ],
+   "calibrated_probabilities": [
+    0.03552662208676338,
+    0.14672398567199707,
+    0.41982871294021606,
+    0.3389155864715576,
+    0.05900510400533676
+   ],
+   "referable_probability": 0.8177494034171104,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_020",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 69.0 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    3.684199327835813e-05,
+    0.0070644267834723,
+    0.05571625381708145,
+    0.9304581880569458,
+    0.00672423280775547
+   ],
+   "calibrated_probabilities": [
+    0.01539202593266964,
+    0.10059070587158203,
+    0.21032024919986725,
+    0.574863851070404,
+    0.09883318841457367
+   ],
+   "referable_probability": 0.884017288684845,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_021",
+   "true_grade": 3,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 64.4 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    4.1270422457273526e-07,
+    3.149298208882101e-06,
+    0.026686079800128937,
+    0.972919225692749,
+    0.0003911217499990016
+   ],
+   "calibrated_probabilities": [
+    0.0039120083674788475,
+    0.008083605207502842,
+    0.20440314710140228,
+    0.7383638620376587,
+    0.04523736238479614
+   ],
+   "referable_probability": 0.9880043715238571,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_022",
+   "true_grade": 3,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 61.2 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    5.506156597334666e-08,
+    3.3833197221611044e-07,
+    0.01064265426248312,
+    0.9882020354270935,
+    0.0011549033224582672
+   ],
+   "calibrated_probabilities": [
+    0.001980967354029417,
+    0.0037886325735598803,
+    0.15304049849510193,
+    0.7719525098800659,
+    0.0692373663187027
+   ],
+   "referable_probability": 0.9942303746938705,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_023",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 54.5 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    2.518267194773216e-07,
+    0.00010120481601916254,
+    0.014298598282039165,
+    0.9854997992515564,
+    0.00010011946869781241
+   ],
+   "calibrated_probabilities": [
+    0.0034005881752818823,
+    0.02894606441259384,
+    0.16962100565433502,
+    0.7691975235939026,
+    0.028834814205765724
+   ],
+   "referable_probability": 0.9676533434540033,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_024",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 25.3 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 2,
+   "raw_probabilities": [
+    0.008483603596687317,
+    0.006491181906312704,
+    0.9847818613052368,
+    6.870401557534933e-05,
+    0.0001746595517033711
+   ],
+   "calibrated_probabilities": [
+    0.12819619476795197,
+    0.11650778353214264,
+    0.7003083825111389,
+    0.022954920306801796,
+    0.032032713294029236
+   ],
+   "referable_probability": 0.75529601611197,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_025",
+   "true_grade": 3,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 59.4 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    6.850251565992949e-07,
+    7.041194862722477e-07,
+    0.0006324615096673369,
+    0.5592927932739258,
+    0.4400733411312103
+   ],
+   "calibrated_probabilities": [
+    0.0038263502065092325,
+    0.0038641050923615694,
+    0.04383593425154686,
+    0.49452611804008484,
+    0.4539474844932556
+   ],
+   "referable_probability": 0.9923095367848873,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_026",
+   "true_grade": 3,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 74.6 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 4,
+   "raw_probabilities": [
+    5.996565466404036e-09,
+    4.324877345140976e-09,
+    8.302958121930715e-06,
+    0.04256875067949295,
+    0.9574229717254639
+   ],
+   "calibrated_probabilities": [
+    0.0008729714318178594,
+    0.0007768035284243524,
+    0.01155855879187584,
+    0.24426037073135376,
+    0.7425312995910645
+   ],
+   "referable_probability": 0.998350229114294,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_027",
+   "true_grade": 3,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 62.1 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    1.1508825892292407e-08,
+    9.197214581035951e-07,
+    0.00020037077774759382,
+    0.9997976422309875,
+    1.1222547300349106e-06
+   ],
+   "calibrated_probabilities": [
+    0.0013735825195908546,
+    0.006566951517015696,
+    0.0449187234044075,
+    0.940090000629425,
+    0.007050720509141684
+   ],
+   "referable_probability": 0.9920594445429742,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_028",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 39.7 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 2,
+   "raw_probabilities": [
+    1.4285370752986637e-06,
+    9.498645567873609e-07,
+    0.9999053478240967,
+    8.569837518734857e-05,
+    6.536076398333535e-06
+   ],
+   "calibrated_probabilities": [
+    0.007678799796849489,
+    0.00663738464936614,
+    0.9393283128738403,
+    0.033137694001197815,
+    0.013217814266681671
+   ],
+   "referable_probability": 0.9856838211417198,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_029",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 77.2 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.9302712082862854,
+    0.056216880679130554,
+    0.012693042866885662,
+    0.0006472459645010531,
+    0.00017166037287097424
+   ],
+   "calibrated_probabilities": [
+    0.5869551301002502,
+    0.2154465764760971,
+    0.12662450969219208,
+    0.04374334216117859,
+    0.027230463922023773
+   ],
+   "referable_probability": 0.19759831577539444,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_030",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 59.2 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.9737932085990906,
+    0.014781596139073372,
+    0.011223194189369678,
+    3.334881694172509e-05,
+    0.00016866087389644235
+   ],
+   "calibrated_probabilities": [
+    0.6675607562065125,
+    0.1496025025844574,
+    0.13558849692344666,
+    0.016971098259091377,
+    0.03027714602649212
+   ],
+   "referable_probability": 0.18283674120903015,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_031",
+   "true_grade": 3,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 43.0 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    0.010601973161101341,
+    0.006390225607901812,
+    0.21456417441368103,
+    0.5458080768585205,
+    0.22263558208942413
+   ],
+   "calibrated_probabilities": [
+    0.08464235067367554,
+    0.07064192742109299,
+    0.2477862387895584,
+    0.345853716135025,
+    0.25107577443122864
+   ],
+   "referable_probability": 0.8447157293558121,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_032",
+   "true_grade": 4,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 45.7 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    0.0009361805859953165,
+    0.0014500000979751348,
+    0.17093348503112793,
+    0.7485642433166504,
+    0.0781160518527031
+   ],
+   "calibrated_probabilities": [
+    0.041103146970272064,
+    0.04805462807416916,
+    0.26396238803863525,
+    0.4473157227039337,
+    0.1995641142129898
+   ],
+   "referable_probability": 0.9108422249555588,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_033",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 73.8 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 2,
+   "raw_probabilities": [
+    5.2308016165625304e-05,
+    0.0005455851787701249,
+    0.8645702004432678,
+    0.09235082566738129,
+    0.04248112067580223
+   ],
+   "calibrated_probabilities": [
+    0.01644865795969963,
+    0.038002051413059235,
+    0.5280097126960754,
+    0.23753511905670166,
+    0.18000444769859314
+   ],
+   "referable_probability": 0.9455492794513702,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_034",
+   "true_grade": 3,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 49.5 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    7.873966751503758e-06,
+    9.798053361009806e-05,
+    0.4148024618625641,
+    0.5806683897972107,
+    0.004423303063958883
+   ],
+   "calibrated_probabilities": [
+    0.008592640981078148,
+    0.0211435966193676,
+    0.41728177666664124,
+    0.47054731845855713,
+    0.08243466913700104
+   ],
+   "referable_probability": 0.9702637642621994,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_035",
+   "true_grade": 3,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 60.1 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    6.690730868647021e-12,
+    1.7002046437397667e-09,
+    0.0009422936127521098,
+    0.9989810585975647,
+    7.660694973310456e-05
+   ],
+   "calibrated_probabilities": [
+    9.138630412053317e-05,
+    0.0006604189984500408,
+    0.07432512938976288,
+    0.8945925831794739,
+    0.0303304735571146
+   ],
+   "referable_probability": 0.9992481861263514,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_036",
+   "true_grade": 3,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 60.4 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    4.40457442891784e-05,
+    0.0004602844128385186,
+    0.07539904117584229,
+    0.9227935671806335,
+    0.0013029772089794278
+   ],
+   "calibrated_probabilities": [
+    0.017894189804792404,
+    0.041369881480932236,
+    0.25557586550712585,
+    0.6251697540283203,
+    0.059990283101797104
+   ],
+   "referable_probability": 0.9407359026372433,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_037",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 61.1 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.9973964691162109,
+    0.00024971377570182085,
+    0.0023460127413272858,
+    6.247826604521833e-06,
+    1.4937106698198477e-06
+   ],
+   "calibrated_probabilities": [
+    0.8410078883171082,
+    0.04350876435637474,
+    0.09683596342802048,
+    0.011655641719698906,
+    0.006991740316152573
+   ],
+   "referable_probability": 0.11548334546387196,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_038",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 41.5 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.9573233127593994,
+    0.030263634398579597,
+    0.01233347225934267,
+    6.295888306340203e-05,
+    1.6532412701053545e-05
+   ],
+   "calibrated_probabilities": [
+    0.6432579755783081,
+    0.18733623623847961,
+    0.1359548568725586,
+    0.02064491994678974,
+    0.012805982492864132
+   ],
+   "referable_probability": 0.16940575931221247,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_039",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 34.5 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.996177077293396,
+    4.278933920431882e-05,
+    0.0037802213337272406,
+    5.120161006288981e-08,
+    1.4422367300426231e-08
+   ],
+   "calibrated_probabilities": [
+    0.8559922575950623,
+    0.023595361039042473,
+    0.11692073196172714,
+    0.002134207636117935,
+    0.0013574374606832862
+   ],
+   "referable_probability": 0.12041237705852836,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_040",
+   "true_grade": 4,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 45.7 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    2.704839425859973e-05,
+    0.0001268072082893923,
+    0.01503829937428236,
+    0.9840162992477417,
+    0.0007915268652141094
+   ],
+   "calibrated_probabilities": [
+    0.017187409102916718,
+    0.029843803495168686,
+    0.16428124904632568,
+    0.7312893867492676,
+    0.05739811435341835
+   ],
+   "referable_probability": 0.9529687501490116,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_041",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 68.9 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.9687612056732178,
+    0.015527157112956047,
+    0.013415304012596607,
+    0.002291873563081026,
+    4.3967202145722695e-06
+   ],
+   "calibrated_probabilities": [
+    0.6356848478317261,
+    0.1452532410621643,
+    0.13786382973194122,
+    0.07334582507610321,
+    0.007852287031710148
+   ],
+   "referable_probability": 0.21906194183975458,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_042",
+   "true_grade": 3,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 50.9 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    6.458726420532912e-05,
+    7.398973684757948e-05,
+    0.06916457414627075,
+    0.9276233911514282,
+    0.0030733842868357897
+   ],
+   "calibrated_probabilities": [
+    0.020562687888741493,
+    0.02158539928495884,
+    0.2483869343996048,
+    0.6277735829353333,
+    0.08169139176607132
+   ],
+   "referable_probability": 0.9578519091010094,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_043",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 60.2 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 2,
+   "raw_probabilities": [
+    0.16789273917675018,
+    0.39995527267456055,
+    0.42745980620384216,
+    0.001708200084976852,
+    0.0029839978087693453
+   ],
+   "calibrated_probabilities": [
+    0.23860612511634827,
+    0.32532477378845215,
+    0.3331446349620819,
+    0.046352896839380264,
+    0.05657156929373741
+   ],
+   "referable_probability": 0.4360691010951996,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_044",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 48.5 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.9660621285438538,
+    0.032454464584589005,
+    0.0013364427722990513,
+    0.00010788809595396742,
+    3.903943070326932e-05
+   ],
+   "calibrated_probabilities": [
+    0.6855748891830444,
+    0.20404338836669922,
+    0.0653076320886612,
+    0.026583677157759666,
+    0.018490437418222427
+   ],
+   "referable_probability": 0.11038174666464329,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_045",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 50.5 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 2,
+   "raw_probabilities": [
+    0.08372519165277481,
+    0.13067325949668884,
+    0.5218969583511353,
+    0.25581100583076477,
+    0.007893574424088001
+   ],
+   "calibrated_probabilities": [
+    0.16624853014945984,
+    0.19489668309688568,
+    0.31958726048469543,
+    0.24773913621902466,
+    0.0715283751487732
+   ],
+   "referable_probability": 0.6388547718524933,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_046",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 68.0 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    0.0002345922403037548,
+    0.01729930005967617,
+    0.015266810543835163,
+    0.9656152725219727,
+    0.0015840770211070776
+   ],
+   "calibrated_probabilities": [
+    0.03164071962237358,
+    0.1469898670911789,
+    0.14057289063930511,
+    0.6182096600532532,
+    0.06258683651685715
+   ],
+   "referable_probability": 0.8213693872094154,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_047",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 51.6 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 1,
+   "raw_probabilities": [
+    0.29085326194763184,
+    0.6005864143371582,
+    0.1053018793463707,
+    0.0016847491497173905,
+    0.0015736855566501617
+   ],
+   "calibrated_probabilities": [
+    0.30255597829818726,
+    0.39198601245880127,
+    0.2104848325252533,
+    0.04806485399603844,
+    0.04690833389759064
+   ],
+   "referable_probability": 0.30545802041888237,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_048",
+   "true_grade": 4,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 62.9 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    5.253435233498749e-07,
+    5.058118972556258e-07,
+    0.0007177092484198511,
+    0.9965609908103943,
+    0.002720228163525462
+   ],
+   "calibrated_probabilities": [
+    0.004738899413496256,
+    0.0046752081252634525,
+    0.062445446848869324,
+    0.827640950679779,
+    0.10049950331449509
+   ],
+   "referable_probability": 0.9905859008431435,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_049",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 33.7 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 2,
+   "raw_probabilities": [
+    0.065290167927742,
+    0.0002986173494718969,
+    0.9325255155563354,
+    0.0018463310552760959,
+    3.9374750485876575e-05
+   ],
+   "calibrated_probabilities": [
+    0.24500621855258942,
+    0.03577324002981186,
+    0.6333011984825134,
+    0.06856898963451385,
+    0.017350390553474426
+   ],
+   "referable_probability": 0.7192205786705017,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_050",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 50.1 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.7417572736740112,
+    0.01425216905772686,
+    0.23919467628002167,
+    0.0010179475648328662,
+    0.0037778979167342186
+   ],
+   "calibrated_probabilities": [
+    0.4633887708187103,
+    0.11296720057725906,
+    0.3093186616897583,
+    0.04401605203747749,
+    0.07030930370092392
+   ],
+   "referable_probability": 0.4236440174281597,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "probability"
+  },
+  {
+   "image_id": "IDRiD_051",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 37.9 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 2,
+   "raw_probabilities": [
+    0.03997814282774925,
+    0.010095831006765366,
+    0.9080411195755005,
+    6.157462485134602e-05,
+    0.041823338717222214
+   ],
+   "calibrated_probabilities": [
+    0.17308388650417328,
+    0.10587643086910248,
+    0.5280115008354187,
+    0.01713249459862709,
+    0.17589570581912994
+   ],
+   "referable_probability": 0.7210397012531757,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_052",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 53.0 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    0.011882949620485306,
+    0.002121557481586933,
+    0.4165312349796295,
+    0.5660654902458191,
+    0.0033988049253821373
+   ],
+   "calibrated_probabilities": [
+    0.10292019695043564,
+    0.05562391132116318,
+    0.3665958344936371,
+    0.4090399742126465,
+    0.06582009047269821
+   ],
+   "referable_probability": 0.8414558991789818,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_053",
+   "true_grade": 4,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 39.3 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 4,
+   "raw_probabilities": [
+    2.7000560294254683e-06,
+    1.4074523733142996e-06,
+    0.01260550506412983,
+    0.27360618114471436,
+    0.7137842178344727
+   ],
+   "calibrated_probabilities": [
+    0.005883385892957449,
+    0.004662057850509882,
+    0.12024068832397461,
+    0.3609078526496887,
+    0.5083060264587402
+   ],
+   "referable_probability": 0.9894545674324036,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_054",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 64.8 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 2,
+   "raw_probabilities": [
+    0.33250394463539124,
+    0.01717797853052616,
+    0.6377580761909485,
+    0.012334003113210201,
+    0.00022603195975534618
+   ],
+   "calibrated_probabilities": [
+    0.3343120515346527,
+    0.11603039503097534,
+    0.42186468839645386,
+    0.1030837818980217,
+    0.02470908686518669
+   ],
+   "referable_probability": 0.5496575571596622,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_055",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 55.5 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 1,
+   "raw_probabilities": [
+    0.019720403477549553,
+    0.9657273292541504,
+    0.004261839669197798,
+    0.010181535966694355,
+    0.0001088291683117859
+   ],
+   "calibrated_probabilities": [
+    0.15294742584228516,
+    0.6138916611671448,
+    0.08849696069955826,
+    0.12078293412923813,
+    0.023881012573838234
+   ],
+   "referable_probability": 0.23316090740263462,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_056",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 42.2 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.9792104363441467,
+    0.008390948176383972,
+    0.012393664568662643,
+    3.9398415196956194e-07,
+    4.585382157529239e-06
+   ],
+   "calibrated_probabilities": [
+    0.7090089321136475,
+    0.12954308092594147,
+    0.14890530705451965,
+    0.0036862201523035765,
+    0.00885642971843481
+   ],
+   "referable_probability": 0.16144795692525804,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_057",
+   "true_grade": 4,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 42.0 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 4,
+   "raw_probabilities": [
+    4.81920068295949e-08,
+    1.417632944367142e-08,
+    3.351350983393786e-07,
+    0.03587251901626587,
+    0.9641271233558655
+   ],
+   "calibrated_probabilities": [
+    0.0018734133336693048,
+    0.0012101629981771111,
+    0.0037448580842465162,
+    0.2342611849308014,
+    0.7589103579521179
+   ],
+   "referable_probability": 0.9969164009671658,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_058",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 37.7 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.9998315572738647,
+    1.5489273209823295e-05,
+    0.00015210769197437912,
+    6.915287258379976e-07,
+    6.189085866026289e-08
+   ],
+   "calibrated_probabilities": [
+    0.9333356022834778,
+    0.017873840406537056,
+    0.04041536524891853,
+    0.0058883847668766975,
+    0.0024868228938430548
+   ],
+   "referable_probability": 0.048790572909638286,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_059",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 45.0 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 4,
+   "raw_probabilities": [
+    0.0001063099698512815,
+    0.00017259728338103741,
+    0.008494737558066845,
+    0.06382208317518234,
+    0.9274042844772339
+   ],
+   "calibrated_probabilities": [
+    0.023616330698132515,
+    0.028078680858016014,
+    0.11290257424116135,
+    0.23200485110282898,
+    0.6033975481987
+   ],
+   "referable_probability": 0.9483049735426903,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_060",
+   "true_grade": 3,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 63.6 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 1,
+   "raw_probabilities": [
+    0.37745940685272217,
+    0.5904794335365295,
+    0.024065598845481873,
+    0.0076329587027430534,
+    0.0003626523248385638
+   ],
+   "calibrated_probabilities": [
+    0.34730103611946106,
+    0.40748465061187744,
+    0.12994250655174255,
+    0.08622688800096512,
+    0.02904493547976017
+   ],
+   "referable_probability": 0.24521433003246784,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_061",
+   "true_grade": 4,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 43.4 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    0.0015051276423037052,
+    0.0013542514061555266,
+    0.07035377621650696,
+    0.5324551463127136,
+    0.394331693649292
+   ],
+   "calibrated_probabilities": [
+    0.046839550137519836,
+    0.0451054610311985,
+    0.18490095436573029,
+    0.38094842433929443,
+    0.34220561385154724
+   ],
+   "referable_probability": 0.908054992556572,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_062",
+   "true_grade": 4,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 62.3 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 4,
+   "raw_probabilities": [
+    4.5024918904346123e-07,
+    6.864498232062033e-07,
+    5.045866055297665e-05,
+    0.0025412070099264383,
+    0.9974071383476257
+   ],
+   "calibrated_probabilities": [
+    0.004672397393733263,
+    0.005431910045444965,
+    0.025205649435520172,
+    0.10218621045351028,
+    0.8625038266181946
+   ],
+   "referable_probability": 0.989895686507225,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_063",
+   "true_grade": 1,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 67.6 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.9979190230369568,
+    5.9579451772151515e-06,
+    0.002069434616714716,
+    5.534846422960982e-06,
+    2.7598865415257023e-08
+   ],
+   "calibrated_probabilities": [
+    0.8779871463775635,
+    0.011961187236011028,
+    0.09664666652679443,
+    0.01165061816573143,
+    0.0017544038128107786
+   ],
+   "referable_probability": 0.11005168850533664,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_064",
+   "true_grade": 3,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 49.4 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 2,
+   "raw_probabilities": [
+    0.096148781478405,
+    0.09297436475753784,
+    0.7948303818702698,
+    0.006830883212387562,
+    0.009215621277689934
+   ],
+   "calibrated_probabilities": [
+    0.202591672539711,
+    0.20017702877521515,
+    0.4307642877101898,
+    0.07878704369068146,
+    0.08767998218536377
+   ],
+   "referable_probability": 0.597231313586235,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_065",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 63.3 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    0.006026312243193388,
+    0.07074272632598877,
+    0.22227196395397186,
+    0.6933028697967529,
+    0.007656082045286894
+   ],
+   "calibrated_probabilities": [
+    0.07368188351392746,
+    0.17757077515125275,
+    0.2672661542892456,
+    0.401223361492157,
+    0.0802578404545784
+   ],
+   "referable_probability": 0.748747356235981,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_066",
+   "true_grade": 3,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 40.4 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 2,
+   "raw_probabilities": [
+    7.735949475318193e-05,
+    0.00014136452227830887,
+    0.5429612398147583,
+    0.4330410361289978,
+    0.023779068142175674
+   ],
+   "calibrated_probabilities": [
+    0.018043354153633118,
+    0.022378286346793175,
+    0.4265596866607666,
+    0.3934541940689087,
+    0.13956445455551147
+   ],
+   "referable_probability": 0.9595783352851868,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_067",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 43.4 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 4,
+   "raw_probabilities": [
+    0.0021950332447886467,
+    0.0005996898980811238,
+    0.47139114141464233,
+    0.00782256480306387,
+    0.5179915428161621
+   ],
+   "calibrated_probabilities": [
+    0.05866212025284767,
+    0.03690648078918457,
+    0.39920279383659363,
+    0.09235657006502151,
+    0.4128720164299011
+   ],
+   "referable_probability": 0.9044313803315163,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_068",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 60.0 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.7085344791412354,
+    0.21731357276439667,
+    0.02488071843981743,
+    0.04890012741088867,
+    0.0003711059980560094
+   ],
+   "calibrated_probabilities": [
+    0.4148908257484436,
+    0.27203303575515747,
+    0.12544986605644226,
+    0.15968817472457886,
+    0.027938110753893852
+   ],
+   "referable_probability": 0.31307615153491497,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_069",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 36.0 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.9278490543365479,
+    0.01025992538779974,
+    0.06185506284236908,
+    2.8603901228052564e-05,
+    7.304585778911132e-06
+   ],
+   "calibrated_probabilities": [
+    0.6173564791679382,
+    0.12355081737041473,
+    0.23469269275665283,
+    0.015116317197680473,
+    0.00928370002657175
+   ],
+   "referable_probability": 0.25909270998090506,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_070",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 56.5 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.5522946119308472,
+    0.000808762211818248,
+    0.4446779489517212,
+    0.0021723939571529627,
+    4.627814996638335e-05
+   ],
+   "calibrated_probabilities": [
+    0.4553571939468384,
+    0.0442674346268177,
+    0.4214402735233307,
+    0.06300002336502075,
+    0.015935072675347328
+   ],
+   "referable_probability": 0.5003753695636988,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "probability"
+  },
+  {
+   "image_id": "IDRiD_071",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 30.7 (FAIL < 25, BORDERLINE < 90)",
+    "Mean brightness (0-255): measured 56.7 (ideal 60-200; FAIL beyond +/-40)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.9999388456344604,
+    2.2664127754978836e-05,
+    3.830121931969188e-05,
+    9.849435400610673e-08,
+    7.088939923960424e-08
+   ],
+   "calibrated_probabilities": [
+    0.9484606981277466,
+    0.020807567983865738,
+    0.025096014142036438,
+    0.002983154496178031,
+    0.002652558730915189
+   ],
+   "referable_probability": 0.030731727369129658,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_072",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 31.5 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 2,
+   "raw_probabilities": [
+    5.106763637741096e-05,
+    0.008873269893229008,
+    0.6738319993019104,
+    0.0003362885327078402,
+    0.3169074058532715
+   ],
+   "calibrated_probabilities": [
+    0.016256799921393394,
+    0.10256823152303696,
+    0.4815136194229126,
+    0.031869858503341675,
+    0.3677915036678314
+   ],
+   "referable_probability": 0.8811749815940857,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_073",
+   "true_grade": 1,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 28.3 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.7159497141838074,
+    0.24326875805854797,
+    0.03976430371403694,
+    0.000639065052382648,
+    0.0003781039558816701
+   ],
+   "calibrated_probabilities": [
+    0.45761141180992126,
+    0.31122153997421265,
+    0.1629834771156311,
+    0.03727758303284645,
+    0.03090600110590458
+   ],
+   "referable_probability": 0.23116706125438213,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_074",
+   "true_grade": 1,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 49.6 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 2,
+   "raw_probabilities": [
+    0.28220993280410767,
+    0.03759041801095009,
+    0.4808180332183838,
+    0.17851288616657257,
+    0.02086867019534111
+   ],
+   "calibrated_probabilities": [
+    0.25380799174308777,
+    0.12354592978954315,
+    0.3070090413093567,
+    0.21551057696342468,
+    0.10012649744749069
+   ],
+   "referable_probability": 0.6226461157202721,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_075",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 57.4 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.5510010123252869,
+    0.4096377491950989,
+    0.03827328234910965,
+    0.000517334439791739,
+    0.0005706575466319919
+   ],
+   "calibrated_probabilities": [
+    0.40747159719467163,
+    0.3665340542793274,
+    0.1571933776140213,
+    0.033797912299633026,
+    0.03500302881002426
+   ],
+   "referable_probability": 0.2259943187236786,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_076",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 64.0 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 1,
+   "raw_probabilities": [
+    0.3311571478843689,
+    0.662688136100769,
+    0.0038564964197576046,
+    0.0021341799292713404,
+    0.0001640755363041535
+   ],
+   "calibrated_probabilities": [
+    0.36818063259124756,
+    0.4716927111148834,
+    0.07505910098552704,
+    0.060761887580156326,
+    0.02430565096437931
+   ],
+   "referable_probability": 0.16012663953006268,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_077",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 41.8 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.9267212152481079,
+    0.023315096274018288,
+    0.041629742830991745,
+    0.003442250657826662,
+    0.00489179790019989
+   ],
+   "calibrated_probabilities": [
+    0.5297117829322815,
+    0.1421860009431839,
+    0.17489340901374817,
+    0.07180330157279968,
+    0.08140549063682556
+   ],
+   "referable_probability": 0.3281022012233734,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_078",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 51.6 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 1,
+   "raw_probabilities": [
+    0.18989887833595276,
+    0.7969132661819458,
+    0.012507016770541668,
+    0.0005613257526420057,
+    0.000119380907563027
+   ],
+   "calibrated_probabilities": [
+    0.30822938680648804,
+    0.5144394636154175,
+    0.11666931957006454,
+    0.038507912307977676,
+    0.022153887897729874
+   ],
+   "referable_probability": 0.1773311197757721,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_079",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 47.9 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.8398220539093018,
+    0.12705489993095398,
+    0.032964978367090225,
+    0.0001495673059253022,
+    8.467797670164146e-06
+   ],
+   "calibrated_probabilities": [
+    0.5301415324211121,
+    0.27006280422210693,
+    0.16680188477039337,
+    0.024284997954964638,
+    0.008708778768777847
+   ],
+   "referable_probability": 0.19979566149413586,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_080",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 69.0 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.99996018409729,
+    3.603438744903542e-05,
+    3.057599315070547e-06,
+    1.3123964492933737e-07,
+    5.715298243558209e-07
+   ],
+   "calibrated_probabilities": [
+    0.9560274481773376,
+    0.024750832468271255,
+    0.010255801491439342,
+    0.003331521525979042,
+    0.00563439866527915
+   ],
+   "referable_probability": 0.019221721682697535,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_081",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 45.8 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.5306994915008545,
+    0.06923860311508179,
+    0.395834356546402,
+    0.00203062710352242,
+    0.0021968777291476727
+   ],
+   "calibrated_probabilities": [
+    0.37570589780807495,
+    0.18153277039527893,
+    0.3383539021015167,
+    0.051470182836055756,
+    0.05293724313378334
+   ],
+   "referable_probability": 0.4427613280713558,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "probability"
+  },
+  {
+   "image_id": "IDRiD_082",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 36.9 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 2,
+   "raw_probabilities": [
+    0.42129430174827576,
+    0.04445454105734825,
+    0.5240747332572937,
+    0.01010804995894432,
+    6.833273801021278e-05
+   ],
+   "calibrated_probabilities": [
+    0.35245904326438904,
+    0.15786947309970856,
+    0.38103821873664856,
+    0.09301788359880447,
+    0.015615384094417095
+   ],
+   "referable_probability": 0.48967148642987013,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_083",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 46.2 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 2,
+   "raw_probabilities": [
+    0.018046364188194275,
+    0.013191535137593746,
+    0.950817883014679,
+    0.017866190522909164,
+    7.795389683451504e-05
+   ],
+   "calibrated_probabilities": [
+    0.13979004323482513,
+    0.12498880922794342,
+    0.5759328603744507,
+    0.139289990067482,
+    0.01999831758439541
+   ],
+   "referable_probability": 0.7352211680263281,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_084",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 51.5 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.9998257756233215,
+    3.4039356251014397e-05,
+    0.00013889493129681796,
+    1.000385395855119e-06,
+    4.124748613776319e-07
+   ],
+   "calibrated_probabilities": [
+    0.9261552095413208,
+    0.023495778441429138,
+    0.03882386535406113,
+    0.006666738539934158,
+    0.004858426284044981
+   ],
+   "referable_probability": 0.050349030178040266,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_085",
+   "true_grade": 1,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 55.5 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    0.014876158908009529,
+    0.008751081302762032,
+    0.1735936850309372,
+    0.8026737570762634,
+    0.0001053302112268284
+   ],
+   "calibrated_probabilities": [
+    0.11684887111186981,
+    0.09667816758155823,
+    0.2810032367706299,
+    0.48552677035331726,
+    0.019942957907915115
+   ],
+   "referable_probability": 0.7864729650318623,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_086",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 54.2 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 1,
+   "raw_probabilities": [
+    0.29314833879470825,
+    0.29932600259780884,
+    0.27192461490631104,
+    0.13221365213394165,
+    0.0033874385990202427
+   ],
+   "calibrated_probabilities": [
+    0.25401508808135986,
+    0.2559140622615814,
+    0.2472878396511078,
+    0.191141739487648,
+    0.05164124071598053
+   ],
+   "referable_probability": 0.49007081985473633,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "probability"
+  },
+  {
+   "image_id": "IDRiD_087",
+   "true_grade": 4,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 33.3 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 2,
+   "raw_probabilities": [
+    5.757029430242255e-05,
+    0.0006314860074780881,
+    0.8475515842437744,
+    0.03437306731939316,
+    0.11738625168800354
+   ],
+   "calibrated_probabilities": [
+    0.016903067007660866,
+    0.039760615676641464,
+    0.5206254720687866,
+    0.16573001444339752,
+    0.25698086619377136
+   ],
+   "referable_probability": 0.9433363527059555,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_088",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 80.8 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    4.392931574059844e-10,
+    1.4275219228920832e-08,
+    0.0005174143007025123,
+    0.9962518811225891,
+    0.003230649046599865
+   ],
+   "calibrated_probabilities": [
+    0.0003803130821324885,
+    0.0013184994459152222,
+    0.05602547526359558,
+    0.8345113396644592,
+    0.10776440054178238
+   ],
+   "referable_probability": 0.9983012154698372,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_089",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 75.7 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 3,
+   "raw_probabilities": [
+    2.758805521807517e-06,
+    7.022597128525376e-05,
+    0.05247855558991432,
+    0.9216244220733643,
+    0.025824077427387238
+   ],
+   "calibrated_probabilities": [
+    0.006326721049845219,
+    0.020102115347981453,
+    0.2135433703660965,
+    0.59425950050354,
+    0.16576828062534332
+   ],
+   "referable_probability": 0.9735711514949799,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_090",
+   "true_grade": 0,
+   "quality_label": "GOOD",
+   "quality_reasons": [
+    "all plausibility and quality criteria are within their thresholds"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.9942384958267212,
+    0.002774209016934037,
+    0.002734515583142638,
+    0.000246464362135157,
+    6.253475930861896e-06
+   ],
+   "calibrated_probabilities": [
+    0.7636071443557739,
+    0.09345480054616928,
+    0.09297503530979156,
+    0.03936469927430153,
+    0.010598347522318363
+   ],
+   "referable_probability": 0.14293808210641146,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_091",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 27.5 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 2,
+   "raw_probabilities": [
+    7.129257483029505e-06,
+    0.0005388322751969099,
+    0.48835188150405884,
+    0.4839152693748474,
+    0.02718687802553177
+   ],
+   "calibrated_probabilities": [
+    0.007621928583830595,
+    0.03572114184498787,
+    0.4065336585044861,
+    0.4052107334136963,
+    0.14491254091262817
+   ],
+   "referable_probability": 0.9566569328308105,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_092",
+   "true_grade": 0,
+   "quality_label": "REJECT",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 18.7 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.9948927164077759,
+    0.004595653619617224,
+    0.0004884621012024581,
+    9.927520295605063e-06,
+    1.3164903066353872e-05
+   ],
+   "calibrated_probabilities": [
+    0.802055299282074,
+    0.11752291023731232,
+    0.05277619883418083,
+    0.01312671136111021,
+    0.014518888667225838
+   ],
+   "referable_probability": 0.08042179886251688
+  },
+  {
+   "image_id": "IDRiD_093",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 30.1 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.7944602966308594,
+    0.04297365993261337,
+    0.1620837301015854,
+    0.00031870309612713754,
+    0.00016354846593458205
+   ],
+   "calibrated_probabilities": [
+    0.492827832698822,
+    0.1738768219947815,
+    0.2793494462966919,
+    0.030171236023306847,
+    0.023774676024913788
+   ],
+   "referable_probability": 0.33329535834491253,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_094",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 37.8 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.7735859751701355,
+    0.0033067611511796713,
+    0.18523642420768738,
+    0.02101806178689003,
+    0.016852712258696556
+   ],
+   "calibrated_probabilities": [
+    0.4398343861103058,
+    0.06268735975027084,
+    0.263986200094223,
+    0.12134823948144913,
+    0.11214381456375122
+   ],
+   "referable_probability": 0.49747825413942337,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "probability"
+  },
+  {
+   "image_id": "IDRiD_095",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 28.7 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.9973364472389221,
+    2.1748974177171476e-06,
+    0.0026611085049808025,
+    1.9311451637804566e-07,
+    2.9447159377582466e-08
+   ],
+   "calibrated_probabilities": [
+    0.8802791833877563,
+    0.008369332179427147,
+    0.1060262992978096,
+    0.0035246084444224834,
+    0.001800556550733745
+   ],
+   "referable_probability": 0.11135146429296583,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "NO REFER",
+   "trigger": "none"
+  },
+  {
+   "image_id": "IDRiD_096",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 47.5 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 1,
+   "raw_probabilities": [
+    0.07050351053476334,
+    0.7846150398254395,
+    0.13203997910022736,
+    3.222570740035735e-06,
+    0.012838345021009445
+   ],
+   "calibrated_probabilities": [
+    0.1927490234375,
+    0.45574599504470825,
+    0.24116356670856476,
+    0.005432368256151676,
+    0.10490906238555908
+   ],
+   "referable_probability": 0.3515049973502755,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "probability"
+  },
+  {
+   "image_id": "IDRiD_097",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 33.2 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 2,
+   "raw_probabilities": [
+    0.007882771082222462,
+    0.030331328511238098,
+    0.9583771228790283,
+    0.0017136090900748968,
+    0.0016952389851212502
+   ],
+   "calibrated_probabilities": [
+    0.10718868672847748,
+    0.17344166338443756,
+    0.595306932926178,
+    0.062150754034519196,
+    0.06191197782754898
+   ],
+   "referable_probability": 0.7193696647882462,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_098",
+   "true_grade": 0,
+   "quality_label": "REJECT",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 12.6 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.9979313611984253,
+    0.0009041194571182132,
+    0.0005347058176994324,
+    5.971366772428155e-05,
+    0.0005700507899746299
+   ],
+   "calibrated_probabilities": [
+    0.7998272180557251,
+    0.0655020922422409,
+    0.05429839342832565,
+    0.024818314239382744,
+    0.05555396527051926
+   ],
+   "referable_probability": 0.13467067293822765
+  },
+  {
+   "image_id": "IDRiD_099",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 58.0 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.5117018222808838,
+    0.06584744900465012,
+    0.4183751046657562,
+    0.0021986619103699923,
+    0.001876981696113944
+   ],
+   "calibrated_probabilities": [
+    0.3718644380569458,
+    0.17879559099674225,
+    0.346060574054718,
+    0.053097985684871674,
+    0.05018141493201256
+   ],
+   "referable_probability": 0.44933997467160225,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "probability"
+  },
+  {
+   "image_id": "IDRiD_100",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 31.1 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 1,
+   "raw_probabilities": [
+    0.11124961823225021,
+    0.5223520398139954,
+    0.36145874857902527,
+    0.0028930690605193377,
+    0.002046500565484166
+   ],
+   "calibrated_probabilities": [
+    0.2095465362071991,
+    0.3640497624874115,
+    0.31919199228286743,
+    0.05691550299525261,
+    0.05029620975255966
+   ],
+   "referable_probability": 0.4264037050306797,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "probability"
+  },
+  {
+   "image_id": "IDRiD_101",
+   "true_grade": 1,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 33.4 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 2,
+   "raw_probabilities": [
+    0.03389490023255348,
+    0.0035334560088813305,
+    0.9581681489944458,
+    0.00378770986571908,
+    0.0006157348398119211
+   ],
+   "calibrated_probabilities": [
+    0.18380121886730194,
+    0.08197047561407089,
+    0.6062788963317871,
+    0.08403011411428452,
+    0.043919291347265244
+   ],
+   "referable_probability": 0.7342283017933369,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_102",
+   "true_grade": 2,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 32.7 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 2,
+   "raw_probabilities": [
+    0.0012266659177839756,
+    0.007068048696964979,
+    0.9796552658081055,
+    0.011885150335729122,
+    0.00016491880523972213
+   ],
+   "calibrated_probabilities": [
+    0.060657940804958344,
+    0.1133759543299675,
+    0.659842312335968,
+    0.13649915158748627,
+    0.029624657705426216
+   ],
+   "referable_probability": 0.8259661216288805,
+   "grade_alone_decision": "REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "both"
+  },
+  {
+   "image_id": "IDRiD_103",
+   "true_grade": 0,
+   "quality_label": "BORDERLINE",
+   "quality_reasons": [
+    "Focus (Laplacian variance): measured 47.2 (FAIL < 25, BORDERLINE < 90)"
+   ],
+   "predicted_grade": 0,
+   "raw_probabilities": [
+    0.6323115825653076,
+    0.007548201829195023,
+    0.35505247116088867,
+    0.00024204098735935986,
+    0.004845676477998495
+   ],
+   "calibrated_probabilities": [
+    0.44342246651649475,
+    0.09120123088359833,
+    0.36083105206489563,
+    0.02669595554471016,
+    0.07784927636384964
+   ],
+   "referable_probability": 0.46537628397345543,
+   "grade_alone_decision": "NO REFER",
+   "quality_aware_decision": "REFER",
+   "trigger": "probability"
+  }
+ ]
+}

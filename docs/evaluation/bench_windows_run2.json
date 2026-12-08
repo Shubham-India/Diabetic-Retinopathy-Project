@@ -1,0 +1,321 @@
+{
+ "import_s": 0.09550319996196777,
+ "images": {
+  "idrid_test_090_grade0.jpg": {
+   "times": [
+    1.6126781000057235,
+    1.0867368000326678,
+    1.5883060999913141,
+    1.4115878000156954
+   ],
+   "stage_timings": [
+    {
+     "quality_gate": 0.40573030000086874,
+     "vessel_segmentation": 0.5021410000044852,
+     "lesion_segmentation": 0.35533519997261465,
+     "ma_detection": 0.11547820002306253,
+     "grading": 0.20149750000564381,
+     "calibration": 0.000617499987129122,
+     "referral_rule": 0.0002707999665290117,
+     "cam": 0.03135649999603629,
+     "total": 1.612475199974142
+    },
+    {
+     "quality_gate": 0.34245200001168996,
+     "vessel_segmentation": 0.2882349999854341,
+     "lesion_segmentation": 0.29877419996773824,
+     "ma_detection": 0.09469229995738715,
+     "grading": 0.023774200002662838,
+     "calibration": 0.0006422000005841255,
+     "referral_rule": 0.0002953999792225659,
+     "cam": 0.03749750001588836,
+     "total": 1.0863925000303425
+    },
+    {
+     "quality_gate": 0.6050022999988869,
+     "vessel_segmentation": 0.387775800016243,
+     "lesion_segmentation": 0.39255129999946803,
+     "ma_detection": 0.12454340001568198,
+     "grading": 0.03255659999558702,
+     "calibration": 0.000679599994327873,
+     "referral_rule": 0.00031209998996928334,
+     "cam": 0.04319319996284321,
+     "total": 1.5866561000002548
+    },
+    {
+     "quality_gate": 0.42517729999963194,
+     "vessel_segmentation": 0.3818827000213787,
+     "lesion_segmentation": 0.393546300008893,
+     "ma_detection": 0.1257122999522835,
+     "grading": 0.041694600018672645,
+     "calibration": 0.0007048000115901232,
+     "referral_rule": 0.0003730999887920916,
+     "cam": 0.04197840002598241,
+     "total": 1.411112699948717
+    }
+   ],
+   "vessel_mask": "99c96e0be3ae7cb9",
+   "he": "49a00dfbd9206357",
+   "ex": "76ef5bf942e318f0",
+   "se": "6903d61858a393a0",
+   "ma_count": 0,
+   "cal": [
+    0.7636071443557739,
+    0.09345480054616928,
+    0.09297503530979156,
+    0.03936469927430153,
+    0.010598347522318363
+   ],
+   "grade": 0,
+   "vessel_overlay": "0497221ad2f4c6a9",
+   "vessel_overlay_swapped": "d38e041f7dae258d",
+   "quality": "GOOD"
+  },
+  "idrid_test_008_grade2.jpg": {
+   "times": [
+    1.2294632000266574,
+    1.160155699995812,
+    1.6247367999749258,
+    1.5397732999990694
+   ],
+   "stage_timings": [
+    {
+     "quality_gate": 0.3327894000103697,
+     "vessel_segmentation": 0.3011343000107445,
+     "lesion_segmentation": 0.29803470004117116,
+     "ma_detection": 0.2241799000184983,
+     "grading": 0.03282789996592328,
+     "calibration": 0.001678000029642135,
+     "referral_rule": 0.0003383999573998153,
+     "cam": 0.038066099979914725,
+     "total": 1.229083400045056
+    },
+    {
+     "quality_gate": 0.3451311999815516,
+     "vessel_segmentation": 0.29721809999318793,
+     "lesion_segmentation": 0.2591546999756247,
+     "ma_detection": 0.1951619999599643,
+     "grading": 0.022453400015365332,
+     "calibration": 0.0006030000513419509,
+     "referral_rule": 0.0002856999635696411,
+     "cam": 0.039039600000251085,
+     "total": 1.1590835999813862
+    },
+    {
+     "quality_gate": 0.4905568999820389,
+     "vessel_segmentation": 0.4007160000037402,
+     "lesion_segmentation": 0.38705550000304356,
+     "ma_detection": 0.2695413999608718,
+     "grading": 0.033022599993273616,
+     "calibration": 0.0006024999893270433,
+     "referral_rule": 0.00035579997347667813,
+     "cam": 0.04079629998886958,
+     "total": 1.6226806999766268
+    },
+    {
+     "quality_gate": 0.4128186000161804,
+     "vessel_segmentation": 0.3913667000015266,
+     "lesion_segmentation": 0.3927949999924749,
+     "ma_detection": 0.26950809999834746,
+     "grading": 0.031229600019287318,
+     "calibration": 0.0006781999836675823,
+     "referral_rule": 0.00033060001442208886,
+     "cam": 0.040313499979674816,
+     "total": 1.53907200001413
+    }
+   ],
+   "vessel_mask": "499dcffde24de32a",
+   "he": "5637c6fca792a7e4",
+   "ex": "b7fe912025ae9ceb",
+   "se": "8a39d2abd3999ab7",
+   "ma_count": 1,
+   "cal": [
+    0.006469348911195993,
+    0.3154159188270569,
+    0.1475943922996521,
+    0.12441251426935196,
+    0.4061078429222107
+   ],
+   "grade": 4,
+   "vessel_overlay": "c3f65dfb0d88decc",
+   "vessel_overlay_swapped": "9331f5f4bfa352a2",
+   "quality": "BORDERLINE"
+  },
+  "idrid_test_003_grade4.jpg": {
+   "times": [
+    1.3053813999867998,
+    1.2263322999933735,
+    1.698300999996718,
+    1.6110590000171214
+   ],
+   "stage_timings": [
+    {
+     "quality_gate": 0.35224019997986034,
+     "vessel_segmentation": 0.2827785999979824,
+     "lesion_segmentation": 0.3034805000061169,
+     "ma_detection": 0.302854000008665,
+     "grading": 0.02539470000192523,
+     "calibration": 0.0006294000195339322,
+     "referral_rule": 0.0003030000370927155,
+     "cam": 0.037245400017127395,
+     "total": 1.3049595999764279
+    },
+    {
+     "quality_gate": 0.33679970004595816,
+     "vessel_segmentation": 0.2863849999848753,
+     "lesion_segmentation": 0.2766550999949686,
+     "ma_detection": 0.2657918000477366,
+     "grading": 0.024115599982906133,
+     "calibration": 0.0005716999876312912,
+     "referral_rule": 0.00028009997913613915,
+     "cam": 0.03460459999041632,
+     "total": 1.2252315999940038
+    },
+    {
+     "quality_gate": 0.4641453000367619,
+     "vessel_segmentation": 0.40388509997865185,
+     "lesion_segmentation": 0.3968450999818742,
+     "ma_detection": 0.3561041000066325,
+     "grading": 0.032893800002057105,
+     "calibration": 0.0006867999909445643,
+     "referral_rule": 0.00037510000402107835,
+     "cam": 0.04130139999324456,
+     "total": 1.696287199971266
+    },
+    {
+     "quality_gate": 0.41128969995770603,
+     "vessel_segmentation": 0.3842255999916233,
+     "lesion_segmentation": 0.3861365999910049,
+     "ma_detection": 0.35277899994980544,
+     "grading": 0.03319240000564605,
+     "calibration": 0.0006921999738551676,
+     "referral_rule": 0.0003659999929368496,
+     "cam": 0.04191949998494238,
+     "total": 1.6106379000120796
+    }
+   ],
+   "vessel_mask": "a4a58c31857db9a3",
+   "he": "5ddff1a33e1463f1",
+   "ex": "34c9d35cdef505b6",
+   "se": "7ddc7357fa5bc580",
+   "ma_count": 0,
+   "cal": [
+    0.3664674758911133,
+    0.09460093826055527,
+    0.17118839919567108,
+    0.059374935925006866,
+    0.3083682656288147
+   ],
+   "grade": 0,
+   "vessel_overlay": "3757aecbdc749c06",
+   "vessel_overlay_swapped": "9f389a7f80c43a05",
+   "quality": "BORDERLINE"
+  },
+  "idrid_test_001_grade4_lowfocus.jpg": {
+   "times": [
+    0.3475128000136465,
+    0.3381089000031352,
+    0.4067782999482006,
+    0.3985551000223495
+   ],
+   "stage_timings": [
+    {
+     "quality_gate": 0.3471807999885641,
+     "total": 0.34719320002477616
+    },
+    {
+     "quality_gate": 0.3373276999918744,
+     "total": 0.33734139997977763
+    },
+    {
+     "quality_gate": 0.4056725000264123,
+     "total": 0.40568720002193004
+    },
+    {
+     "quality_gate": 0.39631720003671944,
+     "total": 0.3963291999534704
+    }
+   ],
+   "vessel_mask": null,
+   "he": null,
+   "ex": null,
+   "se": null,
+   "ma_count": 0,
+   "cal": null,
+   "grade": null,
+   "vessel_overlay": null,
+   "vessel_overlay_swapped": null,
+   "quality": "REJECT"
+  },
+  "IDRiD_010.jpg": {
+   "times": [
+    1.09322899999097,
+    1.7192445000400767,
+    1.533938400039915,
+    1.4719494000310078
+   ],
+   "stage_timings": [
+    {
+     "quality_gate": 0.33562359999632463,
+     "vessel_segmentation": 0.26192509999964386,
+     "lesion_segmentation": 0.26803139998810366,
+     "ma_detection": 0.16739120002603158,
+     "grading": 0.02250089996960014,
+     "calibration": 0.000665700004901737,
+     "referral_rule": 0.00032130000181496143,
+     "cam": 0.036393400048837066,
+     "total": 1.0928834999795072
+    },
+    {
+     "quality_gate": 0.3732562999939546,
+     "vessel_segmentation": 0.4893413999816403,
+     "lesion_segmentation": 0.41818729997612536,
+     "ma_detection": 0.30728790001012385,
+     "grading": 0.0648034000187181,
+     "calibration": 0.0007325999904423952,
+     "referral_rule": 0.0004120999947190285,
+     "cam": 0.06477440003072843,
+     "total": 1.718877000035718
+    },
+    {
+     "quality_gate": 0.4252288000425324,
+     "vessel_segmentation": 0.39754350000293925,
+     "lesion_segmentation": 0.39605280000250787,
+     "ma_detection": 0.23461380001390353,
+     "grading": 0.03495649999240413,
+     "calibration": 0.0007055000169202685,
+     "referral_rule": 0.0004870999837294221,
+     "cam": 0.043922700046096,
+     "total": 1.5335501999943517
+    },
+    {
+     "quality_gate": 0.4001407999894582,
+     "vessel_segmentation": 0.38372300000628456,
+     "lesion_segmentation": 0.3858837999869138,
+     "ma_detection": 0.2274360999581404,
+     "grading": 0.033659499953500926,
+     "calibration": 0.000577600032556802,
+     "referral_rule": 0.0002712999703362584,
+     "cam": 0.03985319996718317,
+     "total": 1.4715766000445
+    }
+   ],
+   "vessel_mask": "dca8ea7569635f56",
+   "he": "12ec8b5519fcfaa7",
+   "ex": "69d713b76f1f69a6",
+   "se": "41cafaa40f1647ab",
+   "ma_count": 0,
+   "cal": [
+    0.041845083236694336,
+    0.009799840860068798,
+    0.22397297620773315,
+    0.6947283744812012,
+    0.029653698205947876
+   ],
+   "grade": 3,
+   "vessel_overlay": "556a337573087f41",
+   "vessel_overlay_swapped": "fd1587f0d21e4e8d",
+   "quality": "BORDERLINE"
+  }
+ }
+}

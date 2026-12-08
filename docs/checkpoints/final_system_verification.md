@@ -1,3 +1,10 @@
+> **Historical record (2026-09-26, pre-v1.0), kept unchanged below this note.**
+> Superseded where it conflicts with docs/EVALUATION.md. In particular, the
+> "~92% near-duplicate / visually confirmed same eye" finding is withdrawn (the hash
+> used matches 27% of random image pairs); one exact duplicate (IDRiD_064 =
+> train IDRiD_118) is confirmed instead. Names such as "Grad-CAM" and "decision
+> fusion" refer to pre-v1.0 code (now CAM and the quality-aware referral rule).
+
 # NETRA-DR Final System Verification
 
 **Date:** 2026-09-26

@@ -1,7 +1,8 @@
 # Model Card — Vessel Segmentation
 
-Generated from `models/vessel_seg/metadata.json` and `training_history.json`
-after `training/train_vessel.py`.
+Source of truth: `models/vessel_seg/metadata.json`. Weights unchanged in v1.0.
+Research prototype — not validated for clinical use. DRIVE images are not
+redistributed with this repository (Staal et al., IEEE TMI 2004).
 
 ## Architecture
 - Compact U-Net, 4 encoder/decoder levels, base width 32, **7.77M params**
@@ -21,8 +22,8 @@ after `training/train_vessel.py`.
 - Images run through the same FOV-crop → resize(512×512) → CLAHE pipeline as
   `pipeline.preprocessing.preprocess()` (image and mask cropped/resized jointly
   to keep them pixel-aligned).
-- No cross-check against STARE/CHASE_DB1 (not downloaded — deviation from the
-  Final Model Stack's "cross-check: STARE, CHASE_DB1", documented not hidden).
+- No cross-check against STARE/CHASE_DB1 (not downloaded; the original design
+  planned one).
 
 ## Known engineering issue found and fixed
 Loading DRIVE's `.tif` files via `pipeline.preprocessing.load_image()`
@@ -44,6 +45,9 @@ was not modified (out of scope for this training task; flagging for awareness).
   **Total training time: 5.6 minutes.**
 
 ## Results — 4-image held-out validation (DRIVE training-set subset)
+
+The best epoch was selected on these same 4 images, so these scores are
+optimistic and have very wide uncertainty.
 | Metric | Value |
 |---|---|
 | Dice | **0.807** |
@@ -51,7 +55,7 @@ was not modified (out of scope for this training task; flagging for awareness).
 
 Thin-vessel sensitivity is measured separately from Dice (erosion-based
 thin-pixel proxy, not a full skeletonization) because average Dice hides
-thin-vessel failure (blueprint K.5) — reported here rather than only Dice.
+thin-vessel failure.
 
 ## ONNX export
 Single input, single sigmoid-probability output (`vessel_prob`). Parity vs
@@ -65,10 +69,12 @@ confirmed working, binary mask values strictly `{0, 255}`.
 2. No cross-dataset validation (STARE/CHASE_DB1 not downloaded).
 3. Global resize to 512×512 rather than a full patch-based native-resolution
    pipeline (DRIVE's native 565×584 is close to 512×512, so this is a modest
-   deviation, but it is a deviation from blueprint K.5's stated preference —
-   documented, not hidden, and driven by the time budget for this run).
+   deviation from the original design's native-resolution preference).
 
 ## Artifact paths
 - `models/vessel_seg/vessel_model.onnx`
 - `models/vessel_seg/metadata.json`
 - `models/vessel_seg/training_history.json`
+- `models/vessel_seg/_best_checkpoint.pt` — PyTorch training checkpoint (kept, not used at inference)
+
+The v1.0 overlay draws vessels green on the RGB image (pre-v1.0 overlays had red and blue swapped). The mask is unchanged.

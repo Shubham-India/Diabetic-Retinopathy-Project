@@ -1,0 +1,522 @@
+{
+ "source_records": "docs\\evaluation\\v1_pipeline_run_windows_records.json",
+ "duplicate_exclusions": {
+  "IDRiD_064": "byte-identical to IDRiD-train IDRiD_118 (SHA-256 5053308...4314708); test label grade 3, train label grade 0"
+ },
+ "referable_definition": "ICDR grade >= 2",
+ "all_103": {
+  "n_total": 103,
+  "n_gradable": 99,
+  "n_rejected": 4,
+  "rejected_images": [
+   {
+    "image_id": "IDRiD_001",
+    "true_grade": 4
+   },
+   {
+    "image_id": "IDRiD_002",
+    "true_grade": 4
+   },
+   {
+    "image_id": "IDRiD_092",
+    "true_grade": 0
+   },
+   {
+    "image_id": "IDRiD_098",
+    "true_grade": 0
+   }
+  ],
+  "quality_label_counts": {
+   "GOOD": 1,
+   "BORDERLINE": 98,
+   "REJECT": 4
+  },
+  "five_class_on_gradable": {
+   "n_images": 99,
+   "qwk": 0.7142482288113357,
+   "macro_f1": 0.44896146744275417,
+   "exact_accuracy": 0.5454545454545454,
+   "confusion_matrix_5class_rows_true_cols_pred": [
+    [
+     23,
+     4,
+     4,
+     1,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     1,
+     0
+    ],
+    [
+     3,
+     4,
+     12,
+     9,
+     4
+    ],
+    [
+     0,
+     1,
+     2,
+     14,
+     2
+    ],
+    [
+     1,
+     0,
+     1,
+     4,
+     5
+    ]
+   ]
+  },
+  "gradable_only": {
+   "label": "Images not rejected by the quality gate",
+   "n_images": 99,
+   "n_referable_ground_truth": 62,
+   "n_non_referable_ground_truth": 37,
+   "grade_alone": {
+    "confusion": {
+     "TP": 54,
+     "TN": 28,
+     "FP": 9,
+     "FN": 8
+    },
+    "metrics": {
+     "sensitivity": 0.8709677419354839,
+     "sensitivity_ci95": [
+      0.7655,
+      0.9331
+     ],
+     "specificity": 0.7567567567567568,
+     "specificity_ci95": [
+      0.5988,
+      0.8664
+     ],
+     "precision": 0.8571428571428571,
+     "npv": 0.7777777777777778,
+     "accuracy": 0.8282828282828283,
+     "f1": 0.864
+    }
+   },
+   "quality_aware_rule": {
+    "confusion": {
+     "TP": 57,
+     "TN": 23,
+     "FP": 14,
+     "FN": 5
+    },
+    "metrics": {
+     "sensitivity": 0.9193548387096774,
+     "sensitivity_ci95": [
+      0.8247,
+      0.9651
+     ],
+     "specificity": 0.6216216216216216,
+     "specificity_ci95": [
+      0.461,
+      0.7594
+     ],
+     "precision": 0.8028169014084507,
+     "npv": 0.8214285714285714,
+     "accuracy": 0.8080808080808081,
+     "f1": 0.8571428571428572
+    }
+   },
+   "roc_auc_referable_probability": 0.9123801220575414,
+   "pr_auc_referable_probability": 0.9550943862626544
+  },
+  "including_ungradable": {
+   "label": "All images; REJECT counted as REFER",
+   "n_images": 103,
+   "n_referable_ground_truth": 64,
+   "n_non_referable_ground_truth": 39,
+   "grade_alone": {
+    "confusion": {
+     "TP": 56,
+     "TN": 28,
+     "FP": 11,
+     "FN": 8
+    },
+    "metrics": {
+     "sensitivity": 0.875,
+     "sensitivity_ci95": [
+      0.7723,
+      0.9353
+     ],
+     "specificity": 0.717948717948718,
+     "specificity_ci95": [
+      0.5622,
+      0.8346
+     ],
+     "precision": 0.835820895522388,
+     "npv": 0.7777777777777778,
+     "accuracy": 0.8155339805825242,
+     "f1": 0.8549618320610687
+    }
+   },
+   "quality_aware_rule": {
+    "confusion": {
+     "TP": 59,
+     "TN": 23,
+     "FP": 16,
+     "FN": 5
+    },
+    "metrics": {
+     "sensitivity": 0.921875,
+     "sensitivity_ci95": [
+      0.8298,
+      0.9662
+     ],
+     "specificity": 0.5897435897435898,
+     "specificity_ci95": [
+      0.4342,
+      0.7292
+     ],
+     "precision": 0.7866666666666666,
+     "npv": 0.8214285714285714,
+     "accuracy": 0.7961165048543689,
+     "f1": 0.8489208633093526
+    }
+   }
+  },
+  "classifier_all": {
+   "label": "Grading model on every image, quality gate ignored (grade-alone output)",
+   "n_images": 103,
+   "five_class": {
+    "n_images": 103,
+    "qwk": 0.6914349067062959,
+    "macro_f1": 0.4397002368700482,
+    "exact_accuracy": 0.5436893203883495,
+    "confusion_matrix_5class_rows_true_cols_pred": [
+     [
+      25,
+      4,
+      4,
+      1,
+      0
+     ],
+     [
+      2,
+      0,
+      2,
+      1,
+      0
+     ],
+     [
+      3,
+      4,
+      12,
+      9,
+      4
+     ],
+     [
+      0,
+      1,
+      2,
+      14,
+      2
+     ],
+     [
+      2,
+      0,
+      1,
+      5,
+      5
+     ]
+    ]
+   },
+   "grade_alone": {
+    "confusion": {
+     "TP": 55,
+     "TN": 30,
+     "FP": 9,
+     "FN": 9
+    },
+    "metrics": {
+     "sensitivity": 0.859375,
+     "sensitivity_ci95": [
+      0.7538,
+      0.9242
+     ],
+     "specificity": 0.7692307692307693,
+     "specificity_ci95": [
+      0.6166,
+      0.8735
+     ],
+     "precision": 0.859375,
+     "npv": 0.7692307692307693,
+     "accuracy": 0.8252427184466019,
+     "f1": 0.859375
+    }
+   },
+   "roc_auc_referable_probability": 0.9114583333333334,
+   "pr_auc_referable_probability": 0.9534991131150423
+  }
+ },
+ "excluding_064": {
+  "n_total": 102,
+  "n_gradable": 98,
+  "n_rejected": 4,
+  "rejected_images": [
+   {
+    "image_id": "IDRiD_001",
+    "true_grade": 4
+   },
+   {
+    "image_id": "IDRiD_002",
+    "true_grade": 4
+   },
+   {
+    "image_id": "IDRiD_092",
+    "true_grade": 0
+   },
+   {
+    "image_id": "IDRiD_098",
+    "true_grade": 0
+   }
+  ],
+  "quality_label_counts": {
+   "GOOD": 1,
+   "BORDERLINE": 97,
+   "REJECT": 4
+  },
+  "five_class_on_gradable": {
+   "n_images": 98,
+   "qwk": 0.7157984355877189,
+   "macro_f1": 0.4531853915181435,
+   "exact_accuracy": 0.5510204081632653,
+   "confusion_matrix_5class_rows_true_cols_pred": [
+    [
+     23,
+     4,
+     4,
+     1,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     1,
+     0
+    ],
+    [
+     3,
+     4,
+     12,
+     9,
+     4
+    ],
+    [
+     0,
+     1,
+     1,
+     14,
+     2
+    ],
+    [
+     1,
+     0,
+     1,
+     4,
+     5
+    ]
+   ]
+  },
+  "gradable_only": {
+   "label": "Images not rejected by the quality gate",
+   "n_images": 98,
+   "n_referable_ground_truth": 61,
+   "n_non_referable_ground_truth": 37,
+   "grade_alone": {
+    "confusion": {
+     "TP": 53,
+     "TN": 28,
+     "FP": 9,
+     "FN": 8
+    },
+    "metrics": {
+     "sensitivity": 0.8688524590163934,
+     "sensitivity_ci95": [
+      0.762,
+      0.932
+     ],
+     "specificity": 0.7567567567567568,
+     "specificity_ci95": [
+      0.5988,
+      0.8664
+     ],
+     "precision": 0.8548387096774194,
+     "npv": 0.7777777777777778,
+     "accuracy": 0.826530612244898,
+     "f1": 0.8617886178861789
+    }
+   },
+   "quality_aware_rule": {
+    "confusion": {
+     "TP": 56,
+     "TN": 23,
+     "FP": 14,
+     "FN": 5
+    },
+    "metrics": {
+     "sensitivity": 0.9180327868852459,
+     "sensitivity_ci95": [
+      0.8221,
+      0.9645
+     ],
+     "specificity": 0.6216216216216216,
+     "specificity_ci95": [
+      0.461,
+      0.7594
+     ],
+     "precision": 0.8,
+     "npv": 0.8214285714285714,
+     "accuracy": 0.8061224489795918,
+     "f1": 0.8549618320610688
+    }
+   },
+   "roc_auc_referable_probability": 0.9136021267168808,
+   "pr_auc_referable_probability": 0.9555928588970687
+  },
+  "including_ungradable": {
+   "label": "All images; REJECT counted as REFER",
+   "n_images": 102,
+   "n_referable_ground_truth": 63,
+   "n_non_referable_ground_truth": 39,
+   "grade_alone": {
+    "confusion": {
+     "TP": 55,
+     "TN": 28,
+     "FP": 11,
+     "FN": 8
+    },
+    "metrics": {
+     "sensitivity": 0.873015873015873,
+     "sensitivity_ci95": [
+      0.7689,
+      0.9342
+     ],
+     "specificity": 0.717948717948718,
+     "specificity_ci95": [
+      0.5622,
+      0.8346
+     ],
+     "precision": 0.8333333333333334,
+     "npv": 0.7777777777777778,
+     "accuracy": 0.8137254901960784,
+     "f1": 0.8527131782945736
+    }
+   },
+   "quality_aware_rule": {
+    "confusion": {
+     "TP": 58,
+     "TN": 23,
+     "FP": 16,
+     "FN": 5
+    },
+    "metrics": {
+     "sensitivity": 0.9206349206349206,
+     "sensitivity_ci95": [
+      0.8273,
+      0.9656
+     ],
+     "specificity": 0.5897435897435898,
+     "specificity_ci95": [
+      0.4342,
+      0.7292
+     ],
+     "precision": 0.7837837837837838,
+     "npv": 0.8214285714285714,
+     "accuracy": 0.7941176470588235,
+     "f1": 0.8467153284671532
+    }
+   }
+  },
+  "classifier_all": {
+   "label": "Grading model on every image, quality gate ignored (grade-alone output)",
+   "n_images": 102,
+   "five_class": {
+    "n_images": 102,
+    "qwk": 0.6927270119064697,
+    "macro_f1": 0.4438228438228438,
+    "exact_accuracy": 0.5490196078431373,
+    "confusion_matrix_5class_rows_true_cols_pred": [
+     [
+      25,
+      4,
+      4,
+      1,
+      0
+     ],
+     [
+      2,
+      0,
+      2,
+      1,
+      0
+     ],
+     [
+      3,
+      4,
+      12,
+      9,
+      4
+     ],
+     [
+      0,
+      1,
+      1,
+      14,
+      2
+     ],
+     [
+      2,
+      0,
+      1,
+      5,
+      5
+     ]
+    ]
+   },
+   "grade_alone": {
+    "confusion": {
+     "TP": 54,
+     "TN": 30,
+     "FP": 9,
+     "FN": 9
+    },
+    "metrics": {
+     "sensitivity": 0.8571428571428571,
+     "sensitivity_ci95": [
+      0.7503,
+      0.923
+     ],
+     "specificity": 0.7692307692307693,
+     "specificity_ci95": [
+      0.6166,
+      0.8735
+     ],
+     "precision": 0.8571428571428571,
+     "npv": 0.7692307692307693,
+     "accuracy": 0.8235294117647058,
+     "f1": 0.8571428571428571
+    }
+   },
+   "roc_auc_referable_probability": 0.9124949124949125,
+   "pr_auc_referable_probability": 0.9538961256312433
+  }
+ },
+ "environment": {
+  "python": "3.13.5",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "onnxruntime": "1.32.0",
+  "numpy": "2.5.5",
+  "wall_time_s": 42.2
+ }
+}

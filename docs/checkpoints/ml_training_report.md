@@ -1,3 +1,11 @@
+> **Historical record (2026-09-26, pre-v1.0), kept unchanged below this note.**
+> Superseded where it conflicts with docs/EVALUATION.md. In particular: the IDRiD
+> grading test split was later evaluated (it is not "untouched"), one of its images
+> duplicates a training image, the internal validation split was also used for
+> checkpoint selection and calibration, and the lesion model was selected on its
+> reporting images. References to docs/TASKS.md and other planning files point to
+> documents removed in v1.0 (available in Git history).
+
 # NETRA-DR ML Training Report
 
 **Date:** 2026-09-26

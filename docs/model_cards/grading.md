@@ -1,13 +1,13 @@
 # Model Card — DR Severity Grading (ICDR 0–4)
 
-Generated from `models/grading/metadata.json` and `models/grading/training_history.json`
-(the machine-generated source of truth) after `training/train_grading.py`.
-Re-run the training script and re-read those files if these numbers look stale.
+Source of truth: `models/grading/metadata.json` and `models/grading/training_history.json`.
+The weights are unchanged in v1.0 (SHA-256 in docs/REPRODUCIBILITY.md); only this card
+was corrected. Research prototype — not a medical device, not validated for clinical use.
 
 ## Architecture (current — v2.0.0)
 
 - **ResNet-50, ImageNet-pretrained** (`torchvision.models.ResNet50_Weights.IMAGENET1K_V2`),
-  matching the Final Model Stack Stage 7 target.
+  as planned in the original project design.
 - Body (conv1…layer4) → global average pool → single `Linear(2048, 5)` head.
   This GAP→FC structure makes the class activation mapping in
   `pipeline/explain.py` **exact** (Zhou et al. 2016 CAM), not an approximation:
@@ -30,13 +30,20 @@ end-to-end (`torch 2.14.0+cu126`, `torch.cuda.is_available()==True`,
 ## Data
 
 - **Combined split** (`training/prepare_grading_splits.py`): APTOS 2019
-  (3,662 images) + IDRiD grading-**train** (413 images, non-sealed) = 4,075
+  (3,662 images) + IDRiD grading-**train** (413 images) = 4,075
   images. **DDR excluded** (not downloaded, per instruction). **IDRiD
-  grading-test (103 images) excluded — that is the project's sealed external
-  test set** and was never read by the split script or this training run.
+  grading-test (103 images) excluded — that is the project's held-out external
+  test split** and was not read by the split script or this training run.
+  However, one IDRiD test image is a byte-identical copy of an IDRiD training
+  image (test IDRiD_064 = train IDRiD_118, with different labels); see
+  docs/EVALUATION.md.
 - Cross-dataset near-duplicate check (average-hash, Hamming ≤ 4): 4,075 images
-  → 1,647 dedup groups, **0 groups span both datasets** (expected — different
-  source clinics/countries). Every dedup group kept entirely in one split.
+  → 1,647 dedup groups, 0 groups span both datasets. Every dedup group kept
+  entirely in one split. Caveat (v1.0 audit): this 16×16 average hash is weakly
+  discriminative on fundus photographs, so groups mix unrelated images and the
+  check is not evidence of independence. IDRiD-train itself contains 5 exact
+  duplicate pairs, 2 of them with conflicting labels (021/391: grades 1/2;
+  028/327: grades 4/3).
 - Split: **3,741 train / 334 val** (image-level — neither Kaggle's nor
   IDRiD's grading CSV exposes a patient/exam id; documented limitation, not
   claimed as patient-level). See `data/splits/grading_dedup_report.json`.
@@ -67,12 +74,12 @@ end-to-end (`torch 2.14.0+cu126`, `torch.cuda.is_available()==True`,
 - GPU smoke test (forward+backward+optimizer step+checkpoint write, real data,
   real pretrained weights) run and passed before the timed run.
 
-## Results — INTERNAL VALIDATION SPLIT ONLY (334 images, not sealed/external)
+## Results — internal validation split only (334 images)
 
-Per project ML rules, these are reported as measured on the combined
-APTOS+IDRiD internal validation split — **not** the PS sensitivity/specificity
-claim, which requires the sealed external test (Messidor-2 / IDRiD
-grading-test), run exactly once after everything is frozen.
+These numbers are **optimistic**: the same 334-image split was used to choose
+the checkpoint (early stopping on QWK), to fit the calibration temperature, and
+to report these metrics. Only 8 of the 334 images are from IDRiD. The IDRiD
+test-split results (docs/EVALUATION.md) are lower and are the better estimate.
 
 | Metric | Value |
 |---|---|
@@ -102,8 +109,8 @@ Confusion matrix (rows=true, cols=predicted, order 0–4):
 Grade 3 has the weakest per-class sensitivity (50%, n=36) — most Grade-3
 errors are predicted as Grade 4 (10/36) or Grade 2 (8/36), i.e. adjacent-grade
 confusion, which is the expected failure mode for ordinal grading and is
-exactly why the **referable (Grade≥2) binary metric** — which does not
-distinguish 2 vs 3 vs 4 — is the PS-relevant number, not per-grade accuracy.
+why the **referable (Grade≥2) binary output**, which does not distinguish
+2 vs 3 vs 4, is the main reported figure.
 
 ## Calibration (temperature scaling, fit on the same validation split)
 
@@ -126,51 +133,43 @@ high-capacity pretrained backbone on ~3.7k images.
   precision limit).
 - Fresh-process validation (contract load → real image → `pipeline.preprocessing.preprocess()`
   → `pipeline.grading.run_grading()` → `pipeline.grading.apply_calibration()` →
-  `pipeline.explain.run_gradcam()`) confirmed working end-to-end, CAM mode
+  `pipeline.explain.run_cam()` (named `run_gradcam()` before v1.0)) confirmed working end-to-end, CAM mode
   `cam_fc_weighted` (exact, class-specific — not the degraded fallback).
 
 ## Known limitations
 
-1. **The IDRiD grading-test split was opened and evaluated (2026-09-26) — and
-   found NOT reliably independent of the training pool.** Perceptual-hash
-   near-duplicate checking plus direct visual inspection
-   (`training/verify_sealed_test_independence.py`,
-   `training/investigate_sealed_test_duplicates.py`) found that ~92% of the
-   103 "test" images have a near-identical counterpart (matching vessel
-   arcade geometry, optic disc position, and camera FOV artifact — visually
-   confirmed, not just hash similarity) in the 413-image "training" split.
-   MD5/file-size differ (not literal duplicate files), consistent with the
-   same eye photographed at a different visit — but this still means the
-   model may have partially learned that eye's features during training.
-   **Full detail, raw confusion matrices, and both the contaminated-full-set
-   and clean-8-image-subset numbers: `docs/checkpoints/final_system_verification.md`
-   and `docs/checkpoints/sealed_test_evaluation.json`.** Neither number
-   should be read as the PS's certified final sensitivity/specificity claim
-   — see that report for exactly why. Messidor-2 remains completely unopened.
-2. Grade 1 and Grade 3 have the lowest per-class sensitivity (70%, 50%) —
-   both are minority classes even after class weighting, and both sit at
-   ordinal boundaries most prone to adjacent-grade confusion.
-3. Decision fusion (`models/decision_fusion/`) is not fitted — MA/HE/EX
-   features default to zero/absent until the Phase 2 lesion models exist, so
-   `referable_decision` currently reduces to the quality-tier grade-probability
-   threshold fallback (`fitted=False`, honestly reported in the UI).
-4. Ensemble (Final Model Stack Stage 10) not built — single model only.
-5. Image-level, not patient-level, split (neither source CSV exposes a
+1. **IDRiD test split results** (docs/EVALUATION.md): 99 of 103 images gradable;
+   QWK 0.713, ROC-AUC 0.912, grade-alone referral sensitivity 0.871 /
+   specificity 0.784 (historical Windows run). Excluding the duplicated image
+   IDRiD_064 changes these by at most 0.002. An earlier version of this card
+   stated that ~92% of test images were near-duplicates of training images; that
+   claim came from a perceptual hash that also matches 27% of random image pairs
+   and is withdrawn. One exact duplicate is confirmed; other forms of overlap
+   (same patient, different visit) cannot be ruled out with the data available.
+2. Validation-split metrics above are optimistic (selection, calibration and
+   reporting on one split).
+3. Grade 1 and Grade 3 have the lowest per-class sensitivity (70%, 50%).
+4. The referral output is a quality-aware threshold rule on the calibrated
+   probabilities (see docs/ARCHITECTURE.md). No learned combination of lesion
+   evidence and grade exists; lesion measurements are displayed but not used.
+5. Single model; no ensemble or uncertainty estimate.
+6. Image-level, not patient-level, split (neither source CSV exposes a
    patient/exam id).
+7. Small train/serve difference: training resized 512→224 with PIL (antialiased),
+   inference uses OpenCV bilinear. Not corrected in v1.0 (it would change
+   predictions); listed in docs/RESEARCH_ROADMAP.md.
+8. Outputs differ slightly between platforms (max calibrated-probability
+   difference 0.034 between the Windows and Linux runs on the IDRiD test split,
+   which changed one grade-alone referral and one predicted grade).
 
 ## Artifact paths
 
 - `models/grading/grading_model.onnx` — inference artifact
-- `models/grading/gradcam_fc_weights.npy` — CAM weight matrix
+- `models/grading/gradcam_fc_weights.npy` — CAM weight matrix (legacy file name; the
+  method is CAM, not Grad-CAM)
 - `models/grading/metadata.json` — model contract
 - `models/grading/training_history.json` — full per-epoch log + run args
+- `models/grading/_best_checkpoint.pt` — PyTorch training checkpoint (kept, not used at inference)
 - `configs/calibration.json` — fitted temperature scaling
 
-## Next steps (in priority order)
-
-1. Train the Phase 2 evidence models (vessel, HE/EX/SE, MA) on DRIVE/IDRiD,
-   then fit the decision-fusion logistic regression (Final Model Stack Section 3).
-2. If DDR later becomes available: retrain and compare QWK against this
-   APTOS+IDRiD baseline on the *same* validation protocol (ablation).
-3. Seal Messidor-2 / IDRiD grading-test; run the external evaluation exactly
-   once after everything above is frozen (blueprint MLR-003).
+Future work is tracked in docs/RESEARCH_ROADMAP.md.

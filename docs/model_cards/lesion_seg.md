@@ -1,7 +1,8 @@
 # Model Card — Lesion Segmentation (HE / EX / SE)
 
-Generated from `models/lesion_seg/metadata.json` and `training_history.json`
-after `training/train_lesion.py`.
+Source of truth: `models/lesion_seg/metadata.json` and `training_history.json`.
+Weights unchanged in v1.0.
+Research prototype — not validated for clinical use.
 
 ## Architecture
 - Same compact U-Net family as the vessel model, 3-channel sigmoid output
@@ -13,10 +14,9 @@ after `training/train_lesion.py`.
 
 ## Data
 - **IDRiD Segmentation (folder A)**, the dataset's own published train/test
-  split: **54 train / 27 val**. This is a *different* IDRiD split from the
-  grading train/test split — **the 27-image segmentation test set here is
-  NOT the project's sealed grading-test set** (that is IDRiD folder B's
-  103-image test split, untouched by this or any other training run so far).
+  split: **54 train / 27 "val"**. The 27 "val" images are IDRiD's official
+  segmentation **test** images. They are a different image set from the
+  103-image grading test split (folder B) used in docs/EVALUATION.md.
 - Mask availability: HE 53/54 train, 27/27 val; EX 54/54 train, 27/27 val;
   **SE only 26/54 train, 14/27 val** (soft exudates are genuinely rare in
   IDRiD — matches the published dataset documentation). Images without a
@@ -25,7 +25,7 @@ after `training/train_lesion.py`.
 - Preprocessing: FOV crop → resize(512×512) → CLAHE, image and all 3 masks
   cropped/resized jointly to stay pixel-aligned (same canonical space as the
   rest of the pipeline).
-- **Deviation from blueprint K.7** (native-resolution preference): trained at
+- **Deviation from the original design's native-resolution preference**: trained at
   512×512 vs. IDRiD's native 4288×2848 (~8x downsampling) — a time-budget
   trade-off, documented not hidden. This materially affects fine lesion
   boundaries; microaneurysms specifically are handled by a separate model
@@ -39,7 +39,10 @@ after `training/train_lesion.py`.
 - Early stopping: patience=25 on mean Dice; ran the full 150 epochs
   configured (best at epoch 137). **Total training time: 75.1 minutes.**
 
-## Results — IDRiD's own 27-image test split (Dice)
+## Results — IDRiD's 27-image segmentation test split (Dice)
+
+**Optimistic:** the best epoch (137) was selected on these same 27 images, so
+these are selection-set scores, not independent test scores.
 
 | Class | Dice |
 |---|---|
@@ -69,11 +72,15 @@ correctly, no lesion subtypes invented.
    SE masks). A future native-resolution patch-based retrain would likely
    improve both meaningfully.
 2. No cross-check against DDR's lesion masks (DDR not downloaded).
-3. `he_presence` and `ex_area` (consumed by Phase 3 decision fusion) are only
-   as reliable as the underlying HE/EX Dice above — flagged for whoever fits
-   the decision-fusion logistic regression next.
+3. `he_presence` and `ex_area` are displayed as estimated lesion evidence and
+   passed to the referral rule for logging only; they do not change the referral
+   output (docs/ARCHITECTURE.md).
+4. Checkpoint selected on the reporting split (see Results).
+5. Overlay colours were BGR-swapped before v1.0 (haemorrhages drew blue, soft
+   exudates red). Fixed in v1.0: HE red, EX yellow, SE blue. Masks unchanged.
 
 ## Artifact paths
 - `models/lesion_seg/lesion_model.onnx`
 - `models/lesion_seg/metadata.json`
 - `models/lesion_seg/training_history.json`
+- `models/lesion_seg/_best_checkpoint.pt` — PyTorch training checkpoint (kept, not used at inference)
