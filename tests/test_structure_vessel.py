@@ -170,7 +170,7 @@ _onnx_present = any(REAL_MODEL_DIR.glob("*.onnx")) if REAL_MODEL_DIR.is_dir() el
 
 @unittest.skipUnless(
     _metadata_present and _onnx_present,
-    "Skipped: vessel_seg model artifact not yet available (MATLAB export pending).",
+    "Skipped: vessel_seg model artifact not yet available.",
 )
 class TestVesselSegmentationIntegration(unittest.TestCase):
     """

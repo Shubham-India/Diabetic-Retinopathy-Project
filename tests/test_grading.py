@@ -286,7 +286,7 @@ class TestGradingIntegration(unittest.TestCase):
     @unittest.skipUnless(
         Path("models/grading/metadata.json").is_file()
         and any(Path("models/grading").glob("*.onnx")),
-        "Skipped: grading model artifact not yet available (MATLAB export pending).",
+        "Skipped: grading model artifact not yet available.",
     )
     def test_real_model_inference_on_fixture(self):
         """Inference on fixture image produces valid class in 0..4 and normalized probabilities."""

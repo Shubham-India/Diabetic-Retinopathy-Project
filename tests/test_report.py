@@ -27,8 +27,8 @@ from pipeline.report import run_full_pipeline
 
 # ── Shared fixtures ───────────────────────────────────────────────────────────
 
-DEMO_IMAGE = ROOT / "data" / "demo" / "good_sample.jpg"
-DUMMY_IMAGE = ROOT / "data" / "demo" / "reject_sample.jpg"
+DEMO_IMAGE = ROOT / "data" / "demo" / "idrid_test_090_grade0.jpg"
+DUMMY_IMAGE = ROOT / "data" / "demo" / "idrid_test_001_grade4_lowfocus.jpg"
 
 
 def _fake_preprocessed() -> np.ndarray:
@@ -101,13 +101,13 @@ def _make_decision_result() -> dict:
         "quality_tier": "Good",
         "threshold_applied": 0.5,
         "evidence": {"ma_count": 3, "he_presence": True, "ex_area": 0.002},
-        "fusion_status": "using grade-alone fallback, fusion model not yet trained",
-        "fitted": False,
+        "rule_name": "quality_aware_referral_rule",
+        "trigger": "none",
         "reason": "No referral needed",
     }
 
 
-def _make_gradcam_result() -> dict:
+def _make_cam_result() -> dict:
     return {
         "heatmap_overlay": np.zeros((64, 64, 3), dtype=np.uint8),
         "heatmap_raw": np.zeros((8, 8), dtype=np.float32),
@@ -116,6 +116,8 @@ def _make_gradcam_result() -> dict:
         "model_name": "test_grading_model",
         "model_version": "1.0",
         "alpha": 0.5,
+        "cam_mode": "cam_fc_weighted",
+        "is_class_specific": True,
     }
 
 
@@ -183,8 +185,8 @@ def test_good_quality_full_pipeline(tmp_path):
         patch("pipeline.report.run_ma_detection", return_value=_make_ma_result()),
         patch("pipeline.report.run_grading", return_value=_make_grading_result()),
         patch("pipeline.report.apply_calibration", return_value=_make_calibration_result()),
-        patch("pipeline.report.run_decision_fusion", return_value=_make_decision_result()),
-        patch("pipeline.report.run_gradcam", return_value=_make_gradcam_result()),
+        patch("pipeline.report.apply_referral_rule", return_value=_make_decision_result()),
+        patch("pipeline.report.run_cam", return_value=_make_cam_result()),
     ):
         result = run_full_pipeline(str(img_file))
 
@@ -209,8 +211,8 @@ def test_good_quality_full_pipeline(tmp_path):
     assert result["phase3"]["confidence"] == pytest.approx(0.7)
     assert result["phase3"]["referable_decision"] in ("REFER", "NO REFER")
     assert result["phase3"]["grade_alone_decision"] in ("REFER", "NO REFER")
-    assert "fusion_status" in result["phase3"]
-    assert "fitted" in result["phase3"]
+    assert result["phase3"]["referral_rule"] == "quality_aware_referral_rule"
+    assert result["phase3"]["referral_trigger"] == "none"
 
     # Phase 4
     assert isinstance(result["phase4"]["heatmap_overlay"], np.ndarray)
@@ -219,6 +221,9 @@ def test_good_quality_full_pipeline(tmp_path):
     assert result["phase4"]["label"] == "model attention", (
         "Phase 4 heatmap label must always be 'model attention'"
     )
+    # v1.0: the CAM mode is passed through so the UI can disclose it
+    assert result["phase4"]["cam_mode"] == "cam_fc_weighted"
+    assert result["phase4"]["is_class_specific"] is True
 
     # No error
     assert result["error"] is None
@@ -277,8 +282,8 @@ def test_phase2_model_missing_continues(tmp_path):
         ),
         patch("pipeline.report.run_grading", return_value=_make_grading_result()),
         patch("pipeline.report.apply_calibration", return_value=_make_calibration_result()),
-        patch("pipeline.report.run_decision_fusion", return_value=_make_decision_result()),
-        patch("pipeline.report.run_gradcam", return_value=_make_gradcam_result()),
+        patch("pipeline.report.apply_referral_rule", return_value=_make_decision_result()),
+        patch("pipeline.report.run_cam", return_value=_make_cam_result()),
     ):
         result = run_full_pipeline(str(img_file))
 
@@ -309,8 +314,8 @@ def test_borderline_quality_continues(tmp_path):
         patch("pipeline.report.run_ma_detection", return_value=_make_ma_result()),
         patch("pipeline.report.run_grading", return_value=_make_grading_result()),
         patch("pipeline.report.apply_calibration", return_value=_make_calibration_result()),
-        patch("pipeline.report.run_decision_fusion", return_value=_make_decision_result()),
-        patch("pipeline.report.run_gradcam", return_value=_make_gradcam_result()),
+        patch("pipeline.report.apply_referral_rule", return_value=_make_decision_result()),
+        patch("pipeline.report.run_cam", return_value=_make_cam_result()),
     ):
         result = run_full_pipeline(str(img_file))
 

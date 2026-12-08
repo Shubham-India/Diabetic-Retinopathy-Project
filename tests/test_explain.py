@@ -19,7 +19,7 @@ import numpy as np
 import pytest
 
 from pipeline.contract import ModelArtifactNotFoundError
-from pipeline.explain import generate_heatmap_overlay, run_gradcam
+from pipeline.explain import generate_heatmap_overlay, run_cam
 
 
 def test_generate_heatmap_overlay_basic():
@@ -59,7 +59,7 @@ def test_missing_model_raises_error():
     """Missing model artifact raises ModelArtifactNotFoundError or FileNotFoundError."""
     dummy_img = np.zeros((512, 512, 3), dtype=np.uint8)
     with pytest.raises((ModelArtifactNotFoundError, FileNotFoundError)):
-        run_gradcam(dummy_img, severity_class=2, model_dir="non_existent_model_dir")
+        run_cam(dummy_img, severity_class=2, model_dir="non_existent_model_dir")
 
 
 def test_invalid_severity_class_raises_value_error():
@@ -67,7 +67,7 @@ def test_invalid_severity_class_raises_value_error():
     dummy_img = np.zeros((512, 512, 3), dtype=np.uint8)
     for invalid_class in [-1, 5, 10, "high"]:
         with pytest.raises(ValueError, match="severity_class must be an integer in range"):
-            run_gradcam(dummy_img, severity_class=invalid_class)
+            run_cam(dummy_img, severity_class=invalid_class)
 
 
 def test_invalid_image_dimension_raises_value_error():
@@ -108,9 +108,9 @@ def test_label_strictly_model_attention():
     with patch("pipeline.explain.load_contract", return_value=contract), \
          patch("pipeline.explain.resolve_model_path", return_value="fake_model.onnx"), \
          patch("pathlib.Path.is_file", return_value=True), \
-         patch("pipeline.explain._compute_gradcam_from_onnx", return_value=(np.ones((14, 14), dtype=np.float32), "cam_fc_weighted")):
+         patch("pipeline.explain._compute_cam_from_onnx", return_value=(np.ones((14, 14), dtype=np.float32), "cam_fc_weighted")):
 
-        res = run_gradcam(dummy_img, severity_class=3)
+        res = run_cam(dummy_img, severity_class=3)
 
         assert "label" in res
         assert res["label"] == "model attention"
@@ -126,9 +126,9 @@ def test_label_strictly_model_attention():
 
 def test_demo_image_heatmap_overlay_generation():
     """Verify heatmap overlay generation on real demo image and check visual output."""
-    demo_path = Path("data/demo/good_sample.jpg")
+    demo_path = Path("data/demo/idrid_test_090_grade0.jpg")
     if not demo_path.is_file():
-        pytest.skip("good_sample.jpg not found in data/demo/")
+        pytest.skip("idrid_test_090_grade0.jpg not found in data/demo/")
 
     # Generate synthetic attention heatmap concentrated around macula / vascular arcades
     h_map = np.zeros((32, 32), dtype=np.float32)

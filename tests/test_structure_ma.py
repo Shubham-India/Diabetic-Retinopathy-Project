@@ -288,7 +288,7 @@ _onnx_present = any(REAL_MODEL_DIR.glob("*.onnx")) if REAL_MODEL_DIR.is_dir() el
 
 @unittest.skipUnless(
     _metadata_present and _onnx_present,
-    "Skipped: ma_detector model artifact not yet available (MATLAB export pending).",
+    "Skipped: ma_detector model artifact not yet available.",
 )
 class TestMADetectionIntegration(unittest.TestCase):
     """

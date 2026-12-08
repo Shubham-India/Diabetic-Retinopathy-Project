@@ -28,7 +28,7 @@ def _quality_model_ready() -> bool:
     True if models/quality has a real, loadable model artifact — regardless of
     framework (rule_based / onnx / pytorch). Checking for a specific extension
     (e.g. '*.onnx') is wrong once a non-ONNX baseline (the rule-based IQA
-    baseline, blueprint K.2) is the shipped default; this uses the same
+    baseline) is the shipped default; this uses the same
     contract-resolution path run_quality_gate() itself uses.
     """
     try:
@@ -134,7 +134,7 @@ class TestQualityGateMissingArtifacts(unittest.TestCase):
             # _prepare_model_input (after contract is loaded), we can't reach it
             # without a real ONNX. We verify the behavior is consistent: if no metadata
             # exists, we get a "model artifact missing" error, which is the expected
-            # fail-fast behaviour per HANDOFF.md.
+            # fail-fast behaviour.
             # The image-not-found check is still exercised in the ONNX integration path.
             with self.assertRaises(FileNotFoundError):
                 run_quality_gate(
@@ -148,7 +148,7 @@ class TestQualityGatePreprocessedImageReturned(unittest.TestCase):
     Verify that the function signature and contract guarantee are correct:
     preprocessed_image must always be returned alongside quality_label and quality_score.
 
-    Since the real ONNX model is not yet available (MATLAB export pending),
+    Since the real ONNX model may not be available,
     this test class documents the expected API shape and is skipped until the
     model artifact is placed in models/quality/.
     """
@@ -205,8 +205,8 @@ class TestQualityGatePreprocessedImageReturned(unittest.TestCase):
         Both Reject and Good images must return preprocessed_image (not None).
         The UI shows both regardless of quality decision.
         """
-        good_image  = Path("data/demo/good_sample.jpg")
-        reject_image = Path("data/demo/reject_sample.jpg")
+        good_image  = Path("data/demo/idrid_test_090_grade0.jpg")
+        reject_image = Path("data/demo/idrid_test_001_grade4_lowfocus.jpg")
 
         for img_path in (good_image, reject_image):
             if not img_path.is_file():
