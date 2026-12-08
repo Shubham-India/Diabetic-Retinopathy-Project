@@ -1,0 +1,3 @@
+# Test dependencies (in addition to the runtime set).
+-r requirements.txt
+pytest==9.2.0

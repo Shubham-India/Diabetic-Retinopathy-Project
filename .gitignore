@@ -11,7 +11,12 @@ data/raw/**
 data/processed/**
 !data/processed/.gitkeep
 
-# MATLAB Project auto-generated session metadata (opaque, machine-specific, regenerates)
+# Local environments and generated output
+.venv/
+venv/
+tests/fixtures/output/
+
+# Leftover editor/IDE project metadata from earlier tooling (not used by v1.0)
 *.prj
-resources/project/
+resources/
 
