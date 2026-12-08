@@ -2,9 +2,7 @@
 training/metrics.py — dependency-free evaluation metrics for grading model selection.
 
 No scikit-learn dependency (keeps the training environment install small on a
-bandwidth-constrained machine). Implements exactly what
-docs/SIH26038_Development_Blueprint.md Section K.12 lists as needed for model
-selection on the internal validation split: confusion matrix, per-class /
+bandwidth-constrained machine). Implements what model selection on the internal validation split needs: confusion matrix, per-class /
 macro sensitivity & specificity, referable (Grade>=2) sensitivity & specificity,
 and quadratic weighted kappa (QWK).
 """

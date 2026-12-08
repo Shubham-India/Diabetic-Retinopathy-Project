@@ -3,12 +3,11 @@ training/prepare_splits.py — NETRA-DR dataset manifest, near-duplicate check, 
 
 Training-side only script (never imported by app/ or pipeline/). Builds a
 deduplicated, stratified train/validation split for the APTOS 2019 grading
-dataset, per docs/SIH26038_Development_Blueprint.md Section J (Data Pipeline):
-"Run a perceptual-hash near-duplicate check ... before splitting."
+dataset, running a perceptual-hash near-duplicate check before splitting.
 
 Known limitation (documented, not hidden): the APTOS 2019 Kaggle CSV provides
 only an image id (`id_code`), no patient/exam id — a true patient-level split
-(blueprint DAT-004) is not possible from this file alone. This script performs
+is not possible from this file alone. This script performs
 a near-duplicate-aware, class-stratified *image-level* split instead, and
 keeps every near-duplicate group entirely inside one split so no near-identical
 image pair straddles train/validation.

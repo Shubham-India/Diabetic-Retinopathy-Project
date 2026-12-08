@@ -9,6 +9,11 @@ training pool (APTOS 3,662 + IDRiD grading-train 413 = 4,075 images). This
 check must complete and show zero near-duplicates BEFORE the sealed test is
 opened for real evaluation (see training/evaluate_sealed_test.py).
 
+v1.0 audit note: a 16x16 average hash at Hamming distance <= 4 does not separate
+fundus images (about 27% of random IDRiD image pairs fall within it), so this
+check can neither confirm nor rule out leakage. An exact SHA-256 comparison found
+one byte-identical pair (test IDRiD_064 = train IDRiD_118). See docs/EVALUATION.md.
+
 Never imported by app/ or pipeline/.
 """
 

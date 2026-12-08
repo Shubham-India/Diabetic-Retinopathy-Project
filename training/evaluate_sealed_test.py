@@ -1,37 +1,29 @@
 """
-training/evaluate_sealed_test.py — ONE-TIME evaluation of the frozen production
-grading model on the sealed IDRiD grading-test split (103 images).
+training/evaluate_sealed_test.py — HISTORICAL. Kept unchanged in logic as the record of
+how docs/checkpoints/sealed_test_evaluation.json and sealed_test_raw_results.json
+were produced (pre-v1.0 code, commit e107d01, Windows).
 
-This is the "open the sealed test exactly once, after everything is frozen"
-step from the Final Model Stack (Step 12) and blueprint MLR-003. It must
-only ever be run once the architecture, weights, calibration, and decision
-thresholds are already frozen — which they are: this script does not fit,
-tune, or select anything against this data. It only measures.
+It does NOT run against v1.0: it imports pipeline.decision.run_decision_fusion,
+which v1.0 renamed to apply_referral_rule (same decision logic, see
+docs/RELEASE_RECORD_v1.0.md). Use training/evaluate_idrid_test.py instead, which
+re-analyses these records and runs the v1.0 pipeline.
 
-Independence of this test set was verified separately and BEFORE this script
-was run: training/verify_sealed_test_independence.py confirmed zero
-perceptual near-duplicates between these 103 images and every image used in
-training/validation/calibration (see its output, referenced in
-docs/checkpoints/final_system_verification.md).
+Corrections to the original description (v1.0 audit):
+  * The original docstring said independence of the 103 test images had been
+    verified with "zero perceptual near-duplicates". That was wrong: IDRiD_064
+    (test, grade 3) is byte-identical to IDRiD_118 in the IDRiD training split
+    (grade 0). See docs/EVALUATION.md for the corrected 103- and 102-image results.
+  * "Sealed" overstated the process: the test split was used once for these
+    numbers, but the lesion model's checkpoint was selected on the IDRiD
+    segmentation test split (a different image set), and the test images were
+    not hash-checked against training data before this run.
+  * The output called "fused" is the quality-aware threshold rule; no lesion
+    evidence or learned fusion model was used.
 
-Uses the EXACT SAME production code path as the live app for every image:
-  pipeline.quality.run_quality_gate()   (real quality gate, same rule-based baseline)
-  pipeline.grading.run_grading()        (frozen ResNet-50 ONNX)
-  pipeline.grading.apply_calibration()  (the actual fitted configs/calibration.json)
-  pipeline.decision.run_decision_fusion() (the actual documented decision policy)
-
-Per the Final Model Stack's own reporting instruction (Section 6), results
-are reported TWICE:
-  (a) gradable images only (GOOD/BORDERLINE quality)
-  (b) including ungradable (REJECT) images, auto-referred (counted as REFER)
-
-And, per Section 3, TWO referable decisions are reported side by side:
-  (a) grade-alone (argmax ICDR class >= 2)
-  (b) the fused/production decision (quality-tier probability threshold —
-      the actual current decision layer; no fitted MA/HE/EX fusion model
-      exists, so this is NOT a learned fusion, and is labelled as such)
-
-Never imported by app/ or pipeline/.
+Original behaviour: runs the quality gate, grading, calibration and the referral
+rule on the 103 IDRiD grading-test images, and reports results for gradable
+images only and with REJECT images counted as REFER, for grade-alone and the
+quality-aware rule side by side. Never imported by app/ or pipeline/.
 """
 
 from __future__ import annotations
