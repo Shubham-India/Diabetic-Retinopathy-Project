@@ -1,25 +1,28 @@
 """
-app/app.py — NETRA-DR Prototype Web Server
+app/app.py — NETRA-DR research-prototype web server (local, offline, CPU).
 
 Routes:
-  GET  /            → Upload interface
-  POST /            → Runs the full four-phase pipeline (pipeline.report.run_full_pipeline)
-                       on the uploaded / demo fundus image and renders the results page
-  POST /api/grade   → JSON API for automated/programmatic full-pipeline screening
-  GET  /api/status  → Health and per-model readiness status
+  GET  /            → Upload page
+  POST /            → Runs the full pipeline (pipeline.report.run_full_pipeline)
+                       on an uploaded image or a bundled demo image and renders the results page
+  POST /api/grade   → JSON API. Accepts ONLY an uploaded file (multipart field "image").
+                       Server-side file paths are not accepted (removed in v1.0).
+  GET  /api/status  → Per-model readiness report
+
+Start with:  python app/app.py   (from any directory)  →  http://127.0.0.1:5000
 
 Flow:
   USER UPLOADS FUNDUS IMAGE
           ↓
   INPUT VALIDATION
           ↓
-  PHASE 1 — Quality Gate  (Reject → halt, ask for recapture)
+  PHASE 1 — Fundus plausibility + quality gate (rule-based; REJECT → halt, retake guidance)
           ↓
-  PHASE 2 — Retinal Structure Analysis (vessels, HE/EX/SE, MA)
+  PHASE 2 — Retinal structure analysis (vessels, HE/EX/SE, estimated MA)
           ↓
-  PHASE 3 — DR Grading (ICDR 0–4) + Calibration + Decision Fusion
+  PHASE 3 — DR grading (ICDR 0–4) + temperature calibration + quality-aware referral rule
           ↓
-  PHASE 4 — Explainability ("model attention" heatmap)
+  PHASE 4 — Class activation map (CAM, "model attention")
           ↓
   Single results page
 
@@ -50,6 +53,7 @@ import numpy as np
 
 from pipeline.startup_check import run_startup_check
 from pipeline.report import run_full_pipeline
+from pipeline.structure import LESION_COLORS_RGB
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s  %(name)s  %(message)s")
 logger = logging.getLogger(__name__)
@@ -58,16 +62,18 @@ app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 32 * 1024 * 1024  # 32 MB upload limit
 
 # Model readiness check (does not block startup — missing models show as
-# "unavailable" per-phase in the UI, per docs/HANDOFF.md).
+# "unavailable" per-phase in the UI; see docs/ARCHITECTURE.md).
 _STARTUP_REPORT = run_startup_check(verbose=True)
 
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png"}
+# Bundled demo images (see data/demo/README.md for provenance and licences).
+DEMO_DIR = PROJECT_ROOT / "data" / "demo"
 DEMO_IMAGES = {
-    "good": PROJECT_ROOT / "data" / "demo" / "good_sample.jpg",
-    "reject": PROJECT_ROOT / "data" / "demo" / "reject_sample.jpg",
-    "grade0": PROJECT_ROOT / "data" / "demo" / "aptos_grade0_0d0b8fc9ab5c.png",
-    "grade2": PROJECT_ROOT / "data" / "demo" / "aptos_grade2_025a169a0bb0.png",
-    "grade4": PROJECT_ROOT / "data" / "demo" / "aptos_grade4_875a2fc5fe23.png",
+    "grade0": DEMO_DIR / "idrid_test_090_grade0.jpg",
+    "grade2": DEMO_DIR / "idrid_test_008_grade2.jpg",
+    "grade4": DEMO_DIR / "idrid_test_003_grade4.jpg",
+    "reject": DEMO_DIR / "idrid_test_001_grade4_lowfocus.jpg",
+    "not_fundus": DEMO_DIR / "synthetic_not_fundus_document.png",
 }
 
 ICDR_LABELS = {
@@ -96,13 +102,8 @@ def _ndarray_to_data_uri(image: Optional[np.ndarray]) -> str:
     return f"data:image/png;base64,{b64}"
 
 
-# Same colors pipeline/structure.py's own combined lesion_overlay uses, for
-# visual consistency between the combined overlay and these per-class ones.
-_LESION_COLORS = {
-    "HE": (255, 0, 0),     # red — hemorrhages
-    "EX": (255, 200, 0),   # yellow — hard exudates
-    "SE": (0, 100, 255),   # blue — soft exudates
-}
+# Same RGB colours as pipeline/structure.py's combined lesion overlay.
+_LESION_COLORS = LESION_COLORS_RGB
 
 # A raw binary mask displayed alone is mostly black by construction (lesions
 # are a small fraction of pixels) even for a real, correct detection — this
@@ -115,6 +116,13 @@ _LESION_COLORS = {
 # than one screen pixel after browser scaling) — the reported pixel COUNT
 # is always the real, undilated count; only the visual marker size changes.
 _TINY_PIXEL_THRESHOLD = 30
+
+try:  # MA operating point, shown next to the estimated MA count
+    import json as _json
+    _MA_OPERATING_POINT = _json.loads((PROJECT_ROOT / "models" / "ma_detector" / "metadata.json")
+                                      .read_text(encoding="utf-8")).get("operating_point", {}).get("name")
+except (OSError, ValueError):
+    _MA_OPERATING_POINT = None
 _TINY_DILATION_KERNEL = np.ones((7, 7), dtype=np.uint8)
 
 
@@ -162,50 +170,22 @@ def _lesion_class_overlay(base_image: Optional[np.ndarray], mask: Optional[np.nd
     return _ndarray_to_data_uri(overlay)
 
 
-def _get_recommendation(quality_label: Optional[str]) -> Dict[str, str]:
-    lbl = (quality_label or "").upper()
-    if lbl == "REJECT":
-        return {
-            "title": "Recapture Advised",
-            "action": "HALT",
-            "badge_class": "badge-reject",
-            "summary": "Screening pipeline halted. The image has poor quality (severe blur, underexposure, or obscuration).",
-            "guidance": (
-                "Please recapture the fundus photograph. Ensure adequate pupil dilation, "
-                "correct focus on the retina, sufficient illumination without flash artifacts, "
-                "and steady patient fixation."
-            ),
-        }
-    elif lbl == "BORDERLINE":
-        return {
-            "title": "Borderline Quality — Caution Advised",
-            "action": "PROCEED_WITH_CAUTION",
-            "badge_class": "badge-borderline",
-            "summary": "The image is usable but sub-optimal (e.g. non-uniform illumination or slight peripheral blur).",
-            "guidance": (
-                "Proceed with caution. Early microvascular lesions may exhibit reduced contrast. "
-                "Manual ophthalmologist review is recommended to confirm automated findings."
-            ),
-        }
-    elif lbl == "GOOD":
-        return {
-            "title": "Quality Gate Passed",
-            "action": "PROCEED",
-            "badge_class": "badge-good",
-            "summary": "High-quality retinal photograph suitable for automated diagnostic screening.",
-            "guidance": (
-                "All clarity, contrast, and field-of-view criteria are satisfied. "
-                "Retinal vasculature and macula are clearly visible."
-            ),
-        }
-    else:
-        return {
-            "title": "Quality Assessment Unavailable",
-            "action": "UNKNOWN",
-            "badge_class": "badge-borderline",
-            "summary": "Quality could not be determined.",
-            "guidance": "",
-        }
+_QUALITY_SUMMARY = {
+    "REJECT": ("Retake required", "badge-reject",
+               "Analysis stopped after the quality gate. No grade or referral output is produced for this image."),
+    "BORDERLINE": ("Usable with caution", "badge-borderline",
+                   "The image passed the gate, but at least one criterion is outside its ideal range. "
+                   "Results on lower-quality images are less reliable."),
+    "GOOD": ("Quality gate passed", "badge-good",
+             "All plausibility and quality criteria are within their thresholds."),
+}
+
+
+def _quality_summary(quality_label: Optional[str]) -> Dict[str, str]:
+    title, badge, summary = _QUALITY_SUMMARY.get(
+        (quality_label or "").upper(),
+        ("Quality assessment unavailable", "badge-borderline", "The quality gate could not run."))
+    return {"title": title, "badge_class": badge, "summary": summary}
 
 
 def _prepare_display(result: dict) -> dict:
@@ -219,25 +199,18 @@ def _prepare_display(result: dict) -> dict:
     # ---- Phase 1 ----
     p1 = result.get("phase1") or {}
     q_label = p1.get("quality_label")
-    q_score = p1.get("quality_score")
-    probs = p1.get("probabilities") or {}
-    recommendation = _get_recommendation(q_label)
-
+    q_index = p1.get("quality_score")
     display["phase1"] = {
         "available": q_label is not None,
         "quality_label": q_label,
-        "quality_score": f"{q_score:.1%}" if q_score is not None else None,
-        "confidence_float": q_score,
-        "probabilities": {
-            "good": round(probs.get("good", 0.0) * 100, 1),
-            "borderline": round(probs.get("borderline", probs.get("uncertain", 0.0)) * 100, 1),
-            "reject": round(probs.get("reject", probs.get("bad", 0.0)) * 100, 1),
-        },
+        "heuristic_index": f"{q_index:.2f}" if q_index is not None else None,
+        "is_plausible_fundus": p1.get("is_plausible_fundus", True),
+        "criteria": p1.get("criteria") or [],
         "reasons": p1.get("reasons") or [],
-        "measured": p1.get("measured") or {},
+        "retake_guidance": p1.get("retake_guidance") or [],
         "model_name": p1.get("model_name", "unknown"),
         "preprocessed_image": _ndarray_to_data_uri(p1.get("preprocessed_image")),
-        "recommendation": recommendation,
+        "summary": _quality_summary(q_label),
     }
 
     # ---- Phase 2 (each lesion type gets its own card/image — never merged) ----
@@ -255,6 +228,7 @@ def _prepare_display(result: dict) -> dict:
         "ma_overlay": _ndarray_to_data_uri(p2.get("ma_overlay")),
         "ma_available": p2.get("ma_overlay") is not None,
         "ma_count": p2.get("ma_count", 0),
+        "ma_threshold": _MA_OPERATING_POINT,
         "he_presence": p2.get("he_presence", False),
         "he_pixel_count": int((p2.get("he_mask") > 0).sum()) if p2.get("he_mask") is not None else None,
         "ex_area": f"{p2['ex_area']:.4f}" if p2.get("ex_area") is not None else "N/A",
@@ -288,8 +262,11 @@ def _prepare_display(result: dict) -> dict:
             p3.get("referable_decision") == p3.get("grade_alone_decision")
             if p3.get("referable_decision") is not None else None
         ),
-        "fusion_status": p3.get("fusion_status"),
-        "fitted": p3.get("fitted"),
+        "referral_trigger": p3.get("referral_trigger"),
+        "threshold_applied": p3.get("threshold_applied"),
+        "referable_probability": (
+            f"{p3['referable_probability']:.3f}" if p3.get("referable_probability") is not None else None
+        ),
         "reason": p3.get("reason"),
         "model_name": p3.get("model_name"),
         "model_version": p3.get("model_version"),
@@ -319,6 +296,24 @@ def _prepare_display(result: dict) -> dict:
     display["timings"] = {k: round(v * 1000, 1) for k, v in timings.items()}  # ms
 
     return display
+
+
+def _validate_image_file(path: str) -> Optional[str]:
+    """Return None if ``path`` is a decodable JPG/PNG of at least 50x50 px, else a user-facing message.
+
+    The message never contains the server-side temporary path.
+    """
+    try:
+        with PILImage.open(path) as img:
+            img.verify()
+        with PILImage.open(path) as img:
+            img.load()
+            w, h = img.size
+    except Exception:
+        return "The file could not be read as an image (corrupted, truncated or unsupported format)."
+    if w < 50 or h < 50:
+        return f"Image resolution too small ({w}x{h} px). Expected a fundus photograph."
+    return None
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -368,18 +363,12 @@ def index():
                 file.save(tmp.name)
                 temp_path = tmp.name
 
-            try:
-                with PILImage.open(temp_path) as test_img:
-                    test_img.verify()
-                with PILImage.open(temp_path) as test_img:
-                    w, h = test_img.size
-                    if w < 50 or h < 50:
-                        raise ValueError(f"Image resolution too small ({w}×{h}). Expected fundus photograph.")
-            except Exception as val_exc:
+            problem = _validate_image_file(temp_path)
+            if problem:
                 return render_template(
                     "index.html",
                     display=None,
-                    upload_error=f"Invalid image file: {val_exc}",
+                    upload_error=f"Invalid image file: {problem}",
                     startup_report=_STARTUP_REPORT,
                 )
 
@@ -390,6 +379,7 @@ def index():
         result = run_full_pipeline(temp_path)
         display = _prepare_display(result)
         display["intake"] = {
+            "is_demo": demo_choice in DEMO_IMAGES,
             "filename": original_filename,
             "width": original_width,
             "height": original_height,
@@ -407,7 +397,8 @@ def index():
         return render_template(
             "index.html",
             display=None,
-            upload_error=f"Pipeline Error: {type(exc).__name__}: {exc}",
+            upload_error=("The analysis failed with an internal error "
+                          f"({type(exc).__name__}). See the server console for details."),
             startup_report=_STARTUP_REPORT,
         )
     finally:
@@ -425,39 +416,39 @@ def index():
 @app.route("/api/grade", methods=["POST"])
 def api_grade():
     """
-    POST /api/grade
-    Programmatic endpoint running the full four-phase pipeline.
-    Accepts multipart/form-data with 'image' file, or JSON with 'image_path'.
+    POST /api/grade — run the full pipeline on an uploaded image.
+
+    Request: multipart/form-data with the image file in the field "image" (JPG or PNG).
+    Server-side file paths (the former JSON {"image_path": ...} mode) are NOT
+    accepted: the API never reads files chosen by the client from the server's disk.
     """
+    if request.is_json or "image" not in request.files:
+        return jsonify({
+            "status": "error",
+            "error": "Upload the image as multipart/form-data in the field 'image'. "
+                     "Server file paths are not accepted.",
+        }), 400
+
+    file = request.files["image"]
+    if file.filename == "":
+        return jsonify({"status": "error", "error": "No 'image' file provided in request."}), 400
+    if not _allowed(file.filename):
+        return jsonify({"status": "error", "error": "Invalid file type. Expected JPG or PNG."}), 400
+
     temp_path: Optional[str] = None
     try:
-        if request.is_json:
-            data = request.get_json() or {}
-            img_path_str = data.get("image_path")
-            if not img_path_str or not Path(img_path_str).is_file():
-                return jsonify({"status": "error", "error": f"Image path not found: {img_path_str}"}), 400
-            target_path = Path(img_path_str)
-        else:
-            file = request.files.get("image")
-            if file is None or file.filename == "":
-                return jsonify({"status": "error", "error": "No 'image' file provided in request."}), 400
-            if not _allowed(file.filename):
-                return jsonify({"status": "error", "error": "Invalid file type. Expected JPG or PNG."}), 400
+        suffix = Path(file.filename).suffix.lower()
+        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+            file.save(tmp.name)
+            temp_path = tmp.name
 
-            suffix = Path(file.filename).suffix.lower()
-            with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
-                file.save(tmp.name)
-                temp_path = tmp.name
-                target_path = Path(temp_path)
+        problem = _validate_image_file(temp_path)
+        if problem:
+            return jsonify({"status": "error", "error": problem}), 400
 
-        try:
-            with PILImage.open(target_path) as im:
-                im.verify()
-        except Exception as exc:
-            return jsonify({"status": "error", "error": f"Corrupted or invalid image: {exc}"}), 400
-
-        result = run_full_pipeline(str(target_path))
+        result = run_full_pipeline(temp_path)
         p1, p3, p4 = result.get("phase1") or {}, result.get("phase3") or {}, result.get("phase4") or {}
+        p2 = result.get("phase2") or {}
 
         response_payload = {
             "status": "success",
@@ -465,26 +456,38 @@ def api_grade():
             "error": result.get("error"),
             "quality": {
                 "label": p1.get("quality_label"),
-                "score": p1.get("quality_score"),
+                "is_plausible_fundus": p1.get("is_plausible_fundus"),
+                "heuristic_index": p1.get("quality_score"),
                 "reasons": p1.get("reasons"),
+                "retake_guidance": p1.get("retake_guidance"),
             },
             "grading": {
                 "severity_class": p3.get("severity_class"),
                 "severity_label": ICDR_LABELS.get(p3.get("severity_class")),
+                "raw_probabilities": p3.get("probabilities"),
                 "calibrated_probabilities": p3.get("calibrated_probabilities"),
                 "referable_decision": p3.get("referable_decision"),
                 "grade_alone_decision": p3.get("grade_alone_decision"),
-                "fitted": p3.get("fitted"),
+                "referral_rule": p3.get("referral_rule"),
+                "referral_trigger": p3.get("referral_trigger"),
+            },
+            "lesions_estimated": {
+                "ma_count": p2.get("ma_count") if not result.get("stopped_at_phase1") else None,
+                "he_presence": p2.get("he_presence") if not result.get("stopped_at_phase1") else None,
+                "ex_area": p2.get("ex_area") if not result.get("stopped_at_phase1") else None,
             },
             "explainability": {
                 "label": p4.get("label"),
+                "method": "CAM (class activation mapping)",
+                "cam_mode": p4.get("cam_mode"),
             },
+            "disclaimer": "Research prototype output. Not clinically validated; not a diagnosis or clinical recommendation.",
         }
         return jsonify(response_payload), 200
 
     except Exception as exc:
         logger.exception("API grade endpoint error")
-        return jsonify({"status": "error", "error": f"{type(exc).__name__}: {exc}"}), 500
+        return jsonify({"status": "error", "error": f"Internal error ({type(exc).__name__})."}), 500
     finally:
         if temp_path and os.path.exists(temp_path):
             try:
@@ -504,8 +507,8 @@ def api_status():
 
 if __name__ == "__main__":
     print("\n" + "=" * 65)
-    print("  NETRA-DR Prototype Server")
-    print("  Full four-phase pipeline active")
-    print("  Visit: http://127.0.0.1:5000")
+    print("  NETRA-DR v1.0 research prototype (not for clinical use)")
+    print("  Open in your browser:  http://127.0.0.1:5000")
+    print("  Stop with Ctrl+C")
     print("=" * 65 + "\n")
     app.run(host="127.0.0.1", port=5000, debug=False)

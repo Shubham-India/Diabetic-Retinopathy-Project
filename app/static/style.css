@@ -627,15 +627,17 @@ figcaption {
 /* ── Image preview thumbnail ──────────────────────────────────────────── */
 .preview-thumb { max-width: 220px; max-height: 160px; border-radius: 8px; margin-top: 0.5rem; border: 1px solid var(--border); }
 
-/* ── Simulink card ────────────────────────────────────────────────────── */
-.sim-card { border-color: var(--border); opacity: 0.9; }
-
 /* ── Print layout (Section 10 — Report) ──────────────────────────────── */
 @media print {
   .no-print { display: none !important; }
   body { background: #fff; color: #000; }
   .card { border: 1px solid #ccc; background: #fff; box-shadow: none; break-inside: avoid; }
   .result-img { max-width: 100%; }
+  /* Readable output when "background graphics" is enabled: light boxes, dark text. */
+  .card *:not(img):not(.prob-bar-fill):not(.prob-bar-bg) { background: transparent !important; color: #000 !important; border-color: #bbb !important; }
+  .prob-bar-bg { background: #e5e7eb !important; }
+  .prob-bar-fill { background: #555 !important; }
+  .prob-bar-fill.active-good, .prob-bar-fill.active-warn { background: #111 !important; }
 }
 
 /* ── Footer ──────────────────────────────────────────────────────────── */
@@ -656,3 +658,11 @@ figcaption {
   .prob-label { width: 100%; }
   .prob-bar-bg { width: 100%; }
 }
+
+
+/* v1.0: quality-criteria table */
+.criteria-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 0.5rem; }
+.criteria-table th, .criteria-table td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid rgba(128,128,128,0.25); vertical-align: top; }
+.criteria-table tr.crit-fail td { color: #c0392b; }
+.criteria-table tr.crit-borderline td { color: #b7791f; }
+.criteria-table tr.crit-pass td:last-child { color: #2f855a; }

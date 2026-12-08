@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NETRA-DR — Explainable AI Diabetic Retinopathy Screening</title>
-  <meta name="description" content="NETRA-DR: four-phase explainable AI pipeline for diabetic retinopathy screening — quality gate, retinal structure analysis, ICDR grading, and model-attention explainability." />
+  <title>NETRA-DR v1.0 — Diabetic Retinopathy Screening Research Prototype</title>
+  <meta name="description" content="NETRA-DR: research prototype for diabetic retinopathy screening — quality gate, retinal structure analysis, ICDR grading and class activation maps (explainability." />
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
 <body>
@@ -16,12 +16,12 @@
       <span class="logo-icon">👁</span>
       <div>
         <h1 class="site-title">NETRA-DR</h1>
-        <p class="site-subtitle">Explainable AI for Diabetic Retinopathy Screening</p>
-        <p class="site-tagline">Screening aid — human review required. Not a diagnostic device.</p>
+        <p class="site-subtitle">v1.0 · Research prototype for diabetic retinopathy screening</p>
+        <p class="site-tagline">For research and demonstration only. Not clinically validated; not a diagnostic device.</p>
       </div>
     </div>
     <div class="header-badge">
-      <span class="badge badge-good">Local · Offline · Frozen Artifacts</span>
+      <span class="badge badge-good">Local · Offline · CPU</span>
     </div>
   </div>
 </header>
@@ -32,8 +32,8 @@
   <div class="startup-summary">
     <strong>System Status:</strong>
     <span>
-      {% if startup_report.all_ready %}✅ All 5 models loaded and ready.
-      {% else %}⚠️ {{ startup_report.missing_count }} model(s) not yet delivered — affected stages will show "unavailable" below, never a fabricated result.
+      {% if startup_report.all_ready %}✅ All pipeline components found (4 ONNX models + rule-based quality gate).
+      {% else %}⚠️ {{ startup_report.missing_count }} component(s) missing — affected stages will show "unavailable" below, never a fabricated result.
       {% endif %}
     </span>
   </div>
@@ -43,9 +43,9 @@
       {% for item in startup_report['items'] %}
       <li class="{{ 'ok' if item.ready else 'pending' }}">{{ '✅' if item.ready else '⏳' }} <strong>{{ item.name }}</strong>: {{ item.message }}</li>
       {% endfor %}
-      <li class="pending">⏳ <strong>Neovascularization</strong>: out of scope for this build (FGADR-only per spec; FGADR not downloaded).</li>
-      <li class="pending">⏳ <strong>Decision fusion (learned)</strong>: not fitted — using the documented quality-tier grader-only fallback (see Referral Decision below).</li>
-      <li class="pending">⏳ <strong>Uncertainty ensemble</strong>: not built — single model per stage, never presented as an ensemble.</li>
+      <li class="pending">— <strong>Neovascularization</strong>: not implemented.</li>
+      <li class="pending">— <strong>Lesion-informed referral model</strong>: not implemented; the referral output uses a quality-aware rule on the grade probabilities only.</li>
+      <li class="pending">— <strong>Uncertainty ensemble</strong>: not implemented; one model per stage.</li>
     </ul>
   </details>
 </div>
@@ -80,13 +80,13 @@
       </div>
 
       <div class="quick-demo-box">
-        <span class="quick-demo-label">⚡ Or load a demo case (real files from data/demo/ — see docs/demo_set.md for provenance):</span>
+        <span class="quick-demo-label">⚡ Or load a demo case (real files from data/demo/ — see data/demo/README.md for provenance):</span>
         <div class="quick-demo-buttons">
-          <button type="submit" name="demo_image" value="good" class="btn btn-demo btn-demo-good">🟢 Good Sample</button>
-          <button type="submit" name="demo_image" value="reject" class="btn btn-demo btn-demo-reject">🔴 Reject Sample</button>
-          <button type="submit" name="demo_image" value="grade0" class="btn btn-demo">Grade 0 (real, labelled)</button>
-          <button type="submit" name="demo_image" value="grade2" class="btn btn-demo">Grade 2 (real, labelled)</button>
-          <button type="submit" name="demo_image" value="grade4" class="btn btn-demo">Grade 4 (real, labelled)</button>
+          <button type="submit" name="demo_image" value="grade0" class="btn btn-demo btn-demo-good">IDRiD · label grade 0</button>
+          <button type="submit" name="demo_image" value="grade2" class="btn btn-demo">IDRiD · label grade 2</button>
+          <button type="submit" name="demo_image" value="grade4" class="btn btn-demo">IDRiD · label grade 4</button>
+          <button type="submit" name="demo_image" value="reject" class="btn btn-demo btn-demo-reject">IDRiD · low focus (rejected)</button>
+          <button type="submit" name="demo_image" value="not_fundus" class="btn btn-demo btn-demo-reject">Not a fundus image</button>
         </div>
       </div>
 
@@ -120,64 +120,48 @@
         <div class="kv-item"><span class="kv-label">File</span><span class="kv-value">{{ intake.filename or 'demo case' }}</span></div>
         <div class="kv-item"><span class="kv-label">Dimensions</span><span class="kv-value">{{ intake.width }} × {{ intake.height }} px</span></div>
         <div class="kv-item"><span class="kv-label">Total Pipeline Time</span><span class="kv-value">{{ display.timings.total }} ms</span></div>
-        <div class="kv-item"><span class="kv-label">Case Type</span><span class="kv-value">Public dataset test image — not patient data</span></div>
+        <div class="kv-item"><span class="kv-label">Case Type</span><span class="kv-value">{{ 'Bundled demo image (see data/demo/README.md)' if intake.is_demo else 'Uploaded image' }}</span></div>
       </div>
-      <p class="timing-note">Pipeline time is measured CPU inference latency for this run, not the PS's 30-second <em>ophthalmologist review</em> budget — those are two different things (see Doctor Review section below).</p>
+      <p class="timing-note">Pipeline time is the measured CPU processing time for this request on this machine.</p>
     </section>
 
-    <!-- ── SECTION 2 — QUALITY GATE ────────────────────────────────── -->
+    <!-- ── SECTION 2 — PLAUSIBILITY & QUALITY GATE (rule-based) ────────── -->
     <section class="card phase-card {% if q_label == 'REJECT' %}reject-card{% elif q_label == 'BORDERLINE' %}borderline-card{% else %}good-card{% endif %}" id="phase1-result">
       <div class="phase-header-row">
-        <h2 class="section-title">2 · Image Quality</h2>
-        <span class="badge {{ recom.badge_class }} badge-lg">{{ q_label or 'N/A' }}</span>
+        <h2 class="section-title">2 · Image Plausibility &amp; Quality (rule-based)</h2>
+        <span class="badge {{ p1.summary.badge_class }} badge-lg">{{ q_label or 'N/A' }}</span>
       </div>
 
       <div class="action-callout {% if q_label == 'REJECT' %}action-reject{% elif q_label == 'BORDERLINE' %}action-borderline{% else %}action-good{% endif %}">
-        <div class="action-icon">
-          {% if q_label == 'REJECT' %}🚫{% elif q_label == 'BORDERLINE' %}⚠️{% else %}✅{% endif %}
-        </div>
+        <div class="action-icon">{% if q_label == 'REJECT' %}🚫{% elif q_label == 'BORDERLINE' %}⚠️{% else %}✅{% endif %}</div>
         <div class="action-content">
-          <h3 class="action-title">{{ recom.title }}</h3>
-          <p class="action-summary">{{ recom.summary }}</p>
-          <p class="action-guidance"><strong>Guidance:</strong> {{ recom.guidance }}</p>
+          <h3 class="action-title">{{ p1.summary.title }}{% if not p1.is_plausible_fundus %} — not recognised as a colour fundus photograph{% endif %}</h3>
+          <p class="action-summary">{{ p1.summary.summary }}</p>
+          {% if p1.retake_guidance %}
+          <p class="action-guidance"><strong>{{ 'Retake guidance' if q_label == 'REJECT' else 'Suggestions' }}:</strong></p>
+          <ul class="reasons-list">{% for g in p1.retake_guidance %}<li>{{ g }}</li>{% endfor %}</ul>
+          {% endif %}
         </div>
       </div>
 
       <div class="kv-grid">
-        <div class="kv-item"><span class="kv-label">Quality Status</span><span class="kv-value badge {{ recom.badge_class }}">{{ q_label or 'N/A' }}</span></div>
-        <div class="kv-item"><span class="kv-label">Composite Score</span><span class="kv-value">{{ p1.quality_score or 'N/A' }}</span></div>
-        <div class="kv-item"><span class="kv-label">Pipeline Action</span><span class="kv-value"><code>{{ recom.action }}</code></span></div>
-        <div class="kv-item"><span class="kv-label">Model</span><span class="kv-value">{{ p1.model_name }}</span></div>
+        <div class="kv-item"><span class="kv-label">Quality Status</span><span class="kv-value badge {{ p1.summary.badge_class }}">{{ q_label or 'N/A' }}</span></div>
+        <div class="kv-item"><span class="kv-label">Method</span><span class="kv-value">Rule-based thresholds ({{ p1.model_name }}) — not a trained model</span></div>
+        <div class="kv-item"><span class="kv-label">Heuristic index</span><span class="kv-value">{{ p1.heuristic_index or 'N/A' }} <span class="hint">(0–1 display aid, not a probability)</span></span></div>
         <div class="kv-item"><span class="kv-label">Stage Time</span><span class="kv-value">{{ display.timings.quality_gate }} ms</span></div>
       </div>
 
-      {% if p1.reasons %}
+      {% if p1.criteria %}
       <div class="reasons-box">
-        <p class="prob-title">Measured focus / illumination / field-of-view criteria (every value below was actually computed on this image):</p>
-        <ul class="reasons-list">
-          {% for r in p1.reasons %}<li>{{ r }}</li>{% endfor %}
-        </ul>
-      </div>
-      {% endif %}
-
-      {% if p1.probabilities %}
-      <div class="prob-bars">
-        <p class="prob-title">Quality Score Breakdown (rule-based heuristic — see docs/model_cards/quality model card):</p>
-        <div class="prob-row">
-          <span class="prob-label">Good Quality</span>
-          <div class="prob-bar-bg"><div class="prob-bar-fill {% if q_label == 'GOOD' %}active-good{% endif %}" style="width: {{ p1.probabilities.good }}%"></div></div>
-          <span class="prob-pct">{{ p1.probabilities.good }}%</span>
-        </div>
-        <div class="prob-row">
-          <span class="prob-label">Borderline / Usable</span>
-          <div class="prob-bar-bg"><div class="prob-bar-fill {% if q_label == 'BORDERLINE' %}active-warn{% endif %}" style="width: {{ p1.probabilities.borderline }}%"></div></div>
-          <span class="prob-pct">{{ p1.probabilities.borderline }}%</span>
-        </div>
-        <div class="prob-row">
-          <span class="prob-label">Reject / Bad</span>
-          <div class="prob-bar-bg"><div class="prob-bar-fill {% if q_label == 'REJECT' %}active-danger{% endif %}" style="width: {{ p1.probabilities.reject }}%"></div></div>
-          <span class="prob-pct">{{ p1.probabilities.reject }}%</span>
-        </div>
+        <p class="prob-title">Measured criteria (every value was computed on this image; thresholds are heuristic, see docs/model_cards/quality.md):</p>
+        <table class="criteria-table">
+          <thead><tr><th>Criterion</th><th>Measured</th><th>Rule</th><th>Result</th></tr></thead>
+          <tbody>
+          {% for c in p1.criteria %}
+            <tr class="crit-{{ c.status|lower }}"><td>{{ c.name }}</td><td>{{ c.measured }}</td><td>{{ c.rule }}</td><td><strong>{{ c.status }}</strong></td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
       </div>
       {% endif %}
     </section>
@@ -187,7 +171,7 @@
     <!-- ── SECTION 3 — CANONICAL PREPROCESSING ───────────────────────── -->
     <section class="card phase-card" id="preprocessing-result">
       <h2 class="section-title">3 · Canonical Preprocessing</h2>
-      <p class="section-desc">FOV crop → Resize → CLAHE → Normalize (<code>pipeline/preprocessing.py</code>, <code>configs/preprocessing.json</code>) — the identical function every downstream model consumes. Images below are the actual pipeline output, not a decorative rendering.</p>
+      <p class="section-desc">FOV crop → Resize → CLAHE → Normalize (<code>pipeline/preprocessing.py</code>, <code>configs/preprocessing.json</code>) — the same function used to prepare the training images. Images below are the actual pipeline output, not a decorative rendering.</p>
       <div class="image-comparison-row">
         {% if display.original_image %}
         <figure class="image-box">
@@ -208,9 +192,9 @@
     <section class="card phase-card" id="phase2-result">
       <div class="phase-header-row">
         <h2 class="section-title">4 · Retinal Structure Analysis — Detected Evidence</h2>
-        <span class="badge badge-borderline">detected evidence</span>
+        <span class="badge badge-borderline">model outputs (experimental)</span>
       </div>
-      <p class="section-desc">Each lesion type is its own model and its own evidence — never combined into one image. This is distinct from the model-attention heatmap in Section 6.</p>
+      <p class="section-desc">Segmentation outputs, each shown on its own image. Colours: vessels <span style="color:#00b000">■ green</span>, haemorrhages (HE) <span style="color:#ff0000">■ red</span>, hard exudates (EX) <span style="color:#e0b000">■ yellow</span>, soft exudates (SE) <span style="color:#0064ff">■ blue</span>, estimated microaneurysms <span style="color:#ff0000">○ red circles</span>. These measurements are displayed for information only: they are <strong>not</strong> used by the grade or the referral rule, and lesion segmentation accuracy is modest (see model cards). Distinct from the model-attention map in Section 6.</p>
 
       <div class="evidence-grid">
         <div class="evidence-card">
@@ -270,14 +254,15 @@
           <h3 class="evidence-title">Microaneurysms (MA)</h3>
           {% if p2.ma_available %}
           <img src="{{ p2.ma_overlay }}" alt="Microaneurysm candidates" class="result-img" />
-          <p class="evidence-stat">Count: <strong>{{ p2.ma_count }}</strong> (per-candidate confidence not exposed by this model)</p>
+          <p class="evidence-stat">Estimated detections: <strong>{{ p2.ma_count }}</strong></p>
+          <p class="hint">Experimental. Operating point: {{ p2.ma_threshold or 'see model card' }} on the IDRiD segmentation test split (≈17% of annotated MAs found). Not a verified lesion count.</p>
           {% else %}
           <div class="unavailable-box">MA analysis unavailable: model artifact not found.</div>
           {% endif %}
         </div>
         <div class="evidence-card">
           <h3 class="evidence-title">Neovascularization (NV)</h3>
-          <div class="unavailable-box">Out of scope for this build — the project spec limits NV to FGADR-sourced data, which was not downloaded. Never claimed as operational.</div>
+          <div class="unavailable-box">Not implemented in this release.</div>
         </div>
       </div>
     </section>
@@ -296,7 +281,7 @@
       {% if p3.available %}
       <div class="kv-grid">
         <div class="kv-item"><span class="kv-label">Model</span><span class="kv-value">{{ p3.model_name }} v{{ p3.model_version }}</span></div>
-        <div class="kv-item"><span class="kv-label">Calibrated Confidence</span><span class="kv-value">{{ p3.confidence or 'N/A' }}</span></div>
+        <div class="kv-item"><span class="kv-label">Calibrated top-class probability</span><span class="kv-value">{{ p3.confidence or 'N/A' }}</span></div>
         <div class="kv-item"><span class="kv-label">Calibration</span><span class="kv-value">{{ 'fitted, T=%.2f'|format(p3.calibration_temperature) if p3.calibration_fitted else 'not fitted (raw probabilities)' }}</span></div>
         <div class="kv-item"><span class="kv-label">Stage Time</span><span class="kv-value">{{ display.timings.grading }} ms</span></div>
       </div>
@@ -321,10 +306,10 @@
     <!-- ── SECTION 6 — MODEL ATTENTION ────────────────────────────────── -->
     <section class="card phase-card" id="phase4-result">
       <div class="phase-header-row">
-        <h2 class="section-title">6 · Model Attention</h2>
+        <h2 class="section-title">6 · Model Attention (CAM)</h2>
         <span class="badge badge-borderline">{{ p4.label }}</span>
       </div>
-      <p class="disclaimer-note">Model attention indicates image regions contributing to the model output; it is not a substitute for clinician interpretation.</p>
+      <p class="disclaimer-note">Class activation map (CAM, Zhou et al. 2016) for the predicted grade{% if p4.cam_mode %} — mode: <code>{{ p4.cam_mode }}</code>{% endif %}. It shows where the grading network's evidence for that grade is concentrated (7×7 resolution, upsampled). It is not gradient-based Grad-CAM, its agreement with real lesion locations has not been evaluated, and it is not a substitute for expert interpretation.</p>
 
       {% if p4.available %}
         {% if p4.is_class_specific == false %}
@@ -343,16 +328,16 @@
       {% endif %}
     </section>
 
-    <!-- ── SECTION 7 — REFERRAL DECISION ──────────────────────────────── -->
+    <!-- ── SECTION 7 — QUALITY-AWARE REFERRAL RULE ───────────────────── -->
     <section class="card phase-card {% if p3.referable_decision == 'REFER' %}reject-card{% elif p3.available %}good-card{% endif %}" id="referral-result">
       <div class="phase-header-row">
-        <h2 class="section-title">7 · Referral Decision</h2>
+        <h2 class="section-title">7 · Referral Output (quality-aware rule)</h2>
       </div>
-      <p class="section-desc">DR grade (Section 5) and the referable-screening decision are architecturally separate — the grade never gets silently rewritten by evidence. This decision layer combines the calibrated grade probability with the quality tier (MA/HE/EX fusion is documented but not yet fitted — see status below).</p>
+      <p class="section-desc">Rule: REFER if calibrated P(grade ≥ 2) ≥ threshold (0.50 for GOOD, 0.35 for BORDERLINE quality) <em>or</em> the predicted grade is ≥ 2. The lesion measurements in Section 4 are not used. This is experimental model behaviour, not a clinical recommendation.</p>
 
       {% if p3.available %}
       <div class="action-callout {% if p3.referable_decision == 'REFER' %}action-reject{% else %}action-good{% endif %}">
-        <div class="action-icon">{% if p3.referable_decision == 'REFER' %}🚨{% else %}✅{% endif %}</div>
+        <div class="action-icon">{% if p3.referable_decision == 'REFER' %}⚠️{% else %}✅{% endif %}</div>
         <div class="action-content">
           <h3 class="action-title">{{ p3.referable_decision }}</h3>
           <p class="action-summary">{{ p3.reason }}</p>
@@ -360,19 +345,19 @@
       </div>
 
       <div class="kv-grid">
-        <div class="kv-item"><span class="kv-label">Fused Decision</span><span class="kv-value badge {{ 'badge-reject' if p3.referable_decision == 'REFER' else 'badge-good' }}">{{ p3.referable_decision }}</span></div>
-        <div class="kv-item"><span class="kv-label">Grade-Alone Decision</span><span class="kv-value badge {{ 'badge-reject' if p3.grade_alone_decision == 'REFER' else 'badge-good' }}">{{ p3.grade_alone_decision }}</span></div>
-        <div class="kv-item"><span class="kv-label">Decision Layer Status</span><span class="kv-value">{{ 'Learned fusion (fitted)' if p3.fitted else 'Quality-tier grader-only fallback (documented, not fitted)' }}</span></div>
-        <div class="kv-item"><span class="kv-label">Stage Time</span><span class="kv-value">{{ display.timings.decision_fusion }} ms</span></div>
+        <div class="kv-item"><span class="kv-label">Quality-aware rule</span><span class="kv-value badge {{ 'badge-reject' if p3.referable_decision == 'REFER' else 'badge-good' }}">{{ p3.referable_decision }}</span></div>
+        <div class="kv-item"><span class="kv-label">Same rule, fixed 0.50 threshold</span><span class="kv-value badge {{ 'badge-reject' if p3.grade_alone_decision == 'REFER' else 'badge-good' }}">{{ p3.grade_alone_decision }}</span></div>
+        <div class="kv-item"><span class="kv-label">Triggered by</span><span class="kv-value">{{ {'probability': 'probability threshold', 'predicted_grade': 'predicted grade ≥ 2', 'both': 'probability threshold and predicted grade', 'none': 'neither condition'}[p3.referral_trigger] if p3.referral_trigger else 'N/A' }}</span></div>
+        <div class="kv-item"><span class="kv-label">P(grade ≥ 2) / threshold</span><span class="kv-value">{{ p3.referable_probability }} / {{ p3.threshold_applied }}</span></div>
       </div>
 
       {% if not p3.decisions_agree %}
       <div class="alert alert-error" role="alert">
-        ⚠️ The fused decision and the grade-alone threshold disagree on this case — reported side by side, never hidden.
+        ⚠️ The quality-aware rule and the fixed-threshold rule disagree on this image (the lower BORDERLINE threshold changed the output).
       </div>
       {% endif %}
       {% else %}
-      <div class="unavailable-box">Referral decision unavailable: grading model not found.</div>
+      <div class="unavailable-box">Referral output unavailable: grading model not found.</div>
       {% endif %}
     </section>
 
@@ -380,7 +365,7 @@
     <section class="card phase-card" id="uncertainty-result">
       <h2 class="section-title">8 · Confidence &amp; Uncertainty</h2>
       <div class="kv-grid">
-        <div class="kv-item"><span class="kv-label">Calibrated Confidence</span><span class="kv-value">{{ p3.confidence or 'N/A' }} <span class="hint">(how sharply the model favors one grade, temperature-scaled)</span></span></div>
+        <div class="kv-item"><span class="kv-label">Calibrated top-class probability</span><span class="kv-value">{{ p3.confidence or 'N/A' }} <span class="hint">(temperature-scaled; calibration was fitted on the validation split also used for model selection)</span></span></div>
         <div class="kv-item"><span class="kv-label">Ensemble Uncertainty</span><span class="kv-value badge badge-borderline">unavailable</span></div>
       </div>
       <p class="disclaimer-note">{{ display.uncertainty.status }}</p>
@@ -388,8 +373,8 @@
 
     <!-- ── SECTION 9 — DOCTOR REVIEW (prototype only, no persistence) ─── -->
     <section class="card phase-card no-print" id="doctor-review">
-      <h2 class="section-title">9 · Doctor Review</h2>
-      <p class="section-desc">Prototype review workflow only — nothing below is written to any hospital record system or database. Actions are held in this browser tab for the current session only.</p>
+      <h2 class="section-title">9 · Reviewer Notes (demonstration)</h2>
+      <p class="section-desc">Demonstration of a human-review step only. Nothing is saved; actions stay in this browser tab.</p>
       <div class="kv-grid">
         <div class="kv-item"><span class="kv-label">Grade</span><span class="kv-value">{{ p3.severity_class if p3.available else 'N/A' }}</span></div>
         <div class="kv-item"><span class="kv-label">Referral</span><span class="kv-value">{{ p3.referable_decision or 'N/A' }}</span></div>
@@ -400,7 +385,7 @@
         <button type="button" class="btn btn-primary" onclick="reviewAction('CONFIRM')">✅ Confirm</button>
         <button type="button" class="btn btn-demo btn-demo-reject" onclick="reviewAction('OVERRIDE')">✏️ Override</button>
         <label for="review-note" class="review-note-label">Review note (session only):</label>
-        <textarea id="review-note" rows="2" placeholder="Optional clinician note..."></textarea>
+        <textarea id="review-note" rows="2" placeholder="Optional reviewer note..."></textarea>
         <button type="button" class="btn" onclick="reviewAction('NOTE')">💾 Add Note</button>
       </div>
       <p id="review-status" class="review-status"></p>
@@ -408,12 +393,12 @@
 
     <!-- ── SECTION 10 — REPORT ────────────────────────────────────────── -->
     <section class="card phase-card no-print" id="report-section">
-      <h2 class="section-title">10 · Screening Report</h2>
+      <h2 class="section-title">10 · Printable Report</h2>
       <p class="section-desc">Generates a printable report from this exact result (browser Print dialog — choose "Save as PDF" for a file). Nothing is re-fetched or fabricated; it renders the sections above in a print layout.</p>
       <button type="button" class="btn btn-run" onclick="window.print()">🖨️ Print / Save Report</button>
     </section>
 
-    <p class="prototype-disclaimer">NETRA-DR is a screening/triage research prototype (SIH26038). It is <strong>not</strong> clinically validated, not a regulated medical device, and not diagnostically definitive. All decisions require ophthalmologist confirmation.</p>
+    <p class="prototype-disclaimer">NETRA-DR v1.0 is a research prototype. It is <strong>not</strong> clinically validated, not a medical device, and its outputs are not diagnoses or clinical recommendations. Performance figures come from internal validation and a non-independent public test set (see docs/EVALUATION.md).</p>
 
     </div> <!-- #report-root -->
 
@@ -424,7 +409,7 @@
         <span class="halt-icon">🛑</span>
         <div>
           <strong>Stopped after the quality gate</strong>
-          <p>Because image quality was classified as <strong>REJECT</strong>, structure analysis, grading, and Grad-CAM are safely bypassed to prevent a false-positive or misleading output — no downstream section is fabricated. Recapture and resubmit.</p>
+          <p>Because the image was classified as <strong>REJECT</strong>, structure analysis, grading, the class activation map and the referral output were not run. No grade or referral result is shown for a rejected image. Follow the retake guidance above. Recapture and resubmit.</p>
         </div>
       </div>
     </section>
@@ -432,22 +417,11 @@
 
   {% endif %} {# end: display #}
 
-  <!-- ── District workflow simulation (independent track, informational) ── -->
-  <section class="card sim-card no-print">
-    <h2 class="section-title">District Workflow Simulation</h2>
-    <p class="section-desc">
-      A separate, non-blocking Simulink/SimEvents model estimates district-scale screening
-      throughput (technician:ophthalmologist ratio sweeps) — it is <strong>not</strong> wired
-      into this per-image pipeline and normal screening never depends on MATLAB being open.
-      See <code>docs/checkpoints/simulink_results.md</code> and <code>matlab/sweep_ratio.m</code>.
-    </p>
-  </section>
-
 </main>
 
 <!-- ═══════════════ FOOTER ═══════════════════════════════════════════════ -->
 <footer class="site-footer no-print">
-  <p>NETRA-DR · SIH26038 Prototype · Screening/triage aid only — no clinical validation or diagnostic claim. For research and demonstration use only.</p>
+  <p>NETRA-DR v1.0 · Research prototype · Not for clinical use · Demo images: IDRiD (CC BY 4.0, Porwal et al. 2018)</p>
 </footer>
 
 <script>
@@ -478,11 +452,11 @@
   const btn  = document.getElementById('submit-btn');
   if (form && btn) {
     form.addEventListener('submit', () => {
-      btn.textContent = '⏳ Running quality gate, structure analysis, grading, explainability…';
+      btn.textContent = '⏳ Running quality gate, structure analysis, grading, CAM…';
     });
   }
 
-  // Doctor review — session-only, client-side, no backend write (prototype).
+  // Reviewer notes — session-only, client-side, nothing is saved.
   function reviewAction(kind) {
     const status = document.getElementById('review-status');
     const note = document.getElementById('review-note');
